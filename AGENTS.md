@@ -16,7 +16,9 @@
 - `./gradlew :desktopApp:check` runs strict Kotlin compilation (warnings as errors), Compose compatibility checks, source contracts, and all tests. No standalone linter is configured.
 - `./gradlew :desktopApp:run` launches the desktop app. Without a fixture it reports the local relay as unavailable.
 - `./gradlew :desktopApp:runLocalRelayDemo` starts the debug-only loopback fixture and native window. Use `-PcompactDemo=true` for the compact layout. Fixture identities and messages are synthetic; this task never contacts a public relay.
-- `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local debug application image, not a signed release.
+- `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local application image and an unsigned per-user Windows `.exe` pilot installer. Verify installation and the installed application before publishing; this is not production signing. For unattended installation use `/quiet`, not `/S` or `/D`.
+- `python scripts/audit_runtime_licenses.py` audits every runtime JAR after packaging. `python -m unittest scripts/test_audit_runtime_licenses.py` covers its parsing and normalization rules.
+- `powershell -File scripts/verify-installation.ps1` installs the package with `/quiet`, checks current resources, launches and closes the installed app, then uninstalls it with `/qn`. Run this before publishing a release.
 - Keep test outcomes deterministic and bounded. Do not use real relays or arbitrary sleeps.
 
 ## Code and visual rules

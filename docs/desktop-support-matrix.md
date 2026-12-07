@@ -12,7 +12,7 @@ This is a native Windows pilot, not a production security release. Checks descri
 | Six-layer message anatomy | Verified | Native and Compose UI checks show used/unused layers for the actual relay path. Hops and TTL are not invented. |
 | Keyboard and reduced motion | Verified within Compose | Accessible action names, channel selection, Ctrl+Enter, dialog Escape and immediate reduced-motion paths are tested. Compact layout retains the motion control. |
 | Readable text contrast | Verified for text tokens | Ink 100/62/50 are tested at 4.5:1 or higher against the ground. Spectral colors are used for strokes/marks rather than low-contrast small text. |
-| Debug application image | Built and executed locally | Windows AppImage with runtime, resource bundle and notices. Authenticode status is `NotSigned`; this is not a production installer. |
+| Windows image and installer | Built, installed, launched and uninstalled locally | AppImage and per-user `.exe` installer with runtime, icon and notices. `/quiet` installation and `/qn` uninstall succeed. Authenticode status is `NotSigned`; this is not a production installer. |
 | Public-channel confidentiality | Not provided | Public kind 20000 content is plaintext. NIP-44 primitives are ported, but a private desktop conversation flow is not implemented. |
 | Windows BLE discovery and mesh | Not available | Android Bluetooth APIs, routing and identity bridges are not reused as a Windows transport. No BLE success is simulated. |
 | Recipient delivery/read receipts | Not implemented | No recipient delivery, read receipt, hop count or TTL observation is inferred from relay acceptance. |

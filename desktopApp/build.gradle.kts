@@ -48,7 +48,7 @@ compose.desktop {
         mainClass = "com.quantbit.desktop.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage)
+            targetFormats(TargetFormat.AppImage, TargetFormat.Exe)
             packageName = "QUANTBIT"
             packageVersion = "0.1.0"
             description = "Native QUANTBIT Windows desktop pilot"
@@ -56,7 +56,22 @@ compose.desktop {
             copyright = "QUANTBIT contributors"
             modules("jdk.accessibility")
             appResourcesRootDir = rootProject.layout.projectDirectory.dir("packaging")
+
+            windows {
+                iconFile.set(rootProject.file("packaging/windows/quantbit.ico"))
+                perUserInstall = true
+                dirChooser = true
+                menuGroup = "QUANTBIT"
+                upgradeUuid = "1b4880c8-dedd-416b-98c1-f86dda52411a"
+            }
         }
+    }
+}
+
+tasks.configureEach {
+    if (name == "packageAppImage" || name == "packageExe") {
+        dependsOn("prepareAppResources")
+        inputs.dir(rootProject.file("packaging"))
     }
 }
 

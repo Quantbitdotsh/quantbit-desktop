@@ -17,6 +17,10 @@ The application and its protocol adaptations are distributed under GNU GPL versi
 
 The versions and module coordinates are recorded in `desktopApp/build.gradle.kts` and the root build files. Transitive dependency jars retain their respective licence and notice entries. JetBrains runtime components distributed by the packaging toolchain retain their separate notices in the application runtime.
 
+All 57 runtime third-party JARs are audited in `docs/runtime-licences.md`. `scripts/audit_runtime_licenses.py` resolves the actual Gradle artifacts and fails on missing or unrecognized licence declarations. Its offline parser/normalization tests are in `scripts/test_audit_runtime_licenses.py`.
+
+Standard Apache-2.0, MIT and BSD-3-Clause texts are bundled from `spdx/license-list-data` commit `cc4fe1ac462bd3ad3c81a07234baf7d9541ee871`. Bouncy Castle's original notice is extracted from its packaged JAR. Protobuf's notice is preserved from `protocolbuffers/protobuf` commit `6e1998413a5bca7c058b85999667893f167434bc`.
+
 ## Fonts
 
 Space Grotesk and IBM Plex Mono are bundled locally under the SIL Open Font License. Their unmodified licence texts are in `desktopApp/src/desktopMain/resources/licenses/` and `packaging/common/licenses/`.

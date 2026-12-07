@@ -10,6 +10,22 @@ This is not a production security release. Windows BLE and mesh routing are not 
 
 See `docs/desktop-support-matrix.md` for the full support matrix and `docs/publication.md` before distributing anything externally.
 
+## Install the Windows pilot
+
+Download `QUANTBIT-Windows-0.1.0-Pilot-Setup.exe` from the [v0.1.0-pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot) and run it. The installer includes the Java runtime, so a separate JDK is not required. It installs for the current user and creates a Start Menu entry. The setup is unsigned; Windows may show an unknown-publisher or SmartScreen warning. This is not a signed production release.
+
+Check the downloaded file against `SHA256SUMS.txt` in the same release:
+
+```powershell
+Get-FileHash .\QUANTBIT-Windows-0.1.0-Pilot-Setup.exe -Algorithm SHA256
+```
+
+For an unattended installation with the default per-user location, use `.\QUANTBIT-Windows-0.1.0-Pilot-Setup.exe /quiet`. Do not substitute `/S` or `/D` for this package. Installation and uninstallation were exercised locally, and the installed application was opened and inspected. See `docs/validation.md`.
+
+The installed application supports a **local relay pilot**, not an out-of-the-box public messenger. Without a local relay it reports that the relay is unavailable. Public channel content is plaintext; Windows BLE, public-relay interoperability, private desktop conversations and recipient receipts are outside this pilot.
+
+Source: <https://github.com/Quantbitdotsh/quantbit-desktop>
+
 ## Build and verify
 
 Requirements: JDK 21.
@@ -20,15 +36,16 @@ Requirements: JDK 21.
 ./gradlew :desktopApp:packageDistributionForCurrentOS
 ```
 
-`check` includes strict Kotlin compilation with warnings as errors, Compose compatibility checks, source contracts, and all JVM/Compose tests. No standalone linter is configured. The current suite has **27 passing tests, zero failures and zero skipped tests**.
+`check` includes strict Kotlin compilation with warnings as errors, Compose compatibility checks, source contracts, and all JVM/Compose tests. No standalone linter is configured. The current suite has **28 passing tests, zero failures and zero skipped tests**.
 
-The packaging command creates an **unsigned local debug application image**, not a production installer:
+The packaging command creates an unsigned local application image and a per-user Windows `.exe` pilot installer:
 
 ```text
 desktopApp/build/compose/binaries/main/app/QUANTBIT/QUANTBIT.exe
+desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.1.0.exe
 ```
 
-The image includes its runtime, `jdk.accessibility`, GPL/notice files and font licences. Build outputs are ignored by Git and are not published automatically.
+The image and installer include the runtime, `jdk.accessibility`, QUANTBIT icon, GPL/notice files and dependency/font licences. Build outputs are ignored by Git and are only uploaded to the authorized pilot release.
 
 ## Run with a real local fixture
 
@@ -44,12 +61,21 @@ Use `-PcompactDemo=true` for the compact window. The fixture, its identities, Mo
 
 ## Validation
 
-The 27 tests cover signed events, NIP-44 round trips, positional Nostr request serialization, two-way WebSocket exchange, tamper rejection, replay deduplication, relay acceptance versus recipient delivery, draft preservation, bounded route metadata, accessible UI state, compact reduced-motion controls, contrast, security-copy boundaries and the JVM launcher entry point.
+The 28 tests cover signed events, NIP-44 round trips, positional Nostr request serialization, two-way WebSocket exchange, tamper rejection, replay deduplication, relay acceptance versus recipient delivery, draft preservation, bounded route metadata, accessible UI state, compact reduced-motion controls, contrast, security-copy boundaries and the JVM launcher entry point.
 
-Native-window checks include actual send/receive, relay acknowledgement, anatomy, Escape, reduced motion, compact layout and execution of the packaged debug image. See `docs/validation.md` and `docs/screenshots/`. NVDA/JAWS validation is not claimed.
+Native-window checks include actual send/receive, relay acknowledgement, anatomy, Escape, reduced motion, compact layout and execution of the packaged debug image. `powershell -File scripts/verify-installation.ps1` verifies installation, current packaged resources, application startup and clean uninstall. See `docs/validation.md` and `docs/screenshots/`. NVDA/JAWS validation is not claimed.
 
 ## Upstream and licences
 
 Protocol adaptations use `permissionlesstech/bitchat-android` at commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`. The operative licence is GNU GPL version 3; see `LICENSE.md` and `NOTICE.md`. Compatibility package identifiers in inherited protocol sources are retained and are not displayed as the product name.
 
-Space Grotesk and IBM Plex Mono are bundled with their SIL Open Font License texts. No runtime font download is required. Runtime dependency licences are recorded in `THIRD_PARTY_NOTICES.md`.
+Space Grotesk and IBM Plex Mono are bundled with their SIL Open Font License texts. No runtime font download is required. Runtime dependency licences are recorded in `THIRD_PARTY_NOTICES.md` and the complete 57-artifact audit in `docs/runtime-licences.md`.
+
+After packaging, reproduce the licence audit with:
+
+```bash
+python -m unittest scripts/test_audit_runtime_licenses.py
+python scripts/audit_runtime_licenses.py
+```
+
+The audit reads resolved Gradle artifacts and their POMs, including the extracted Skiko native library, and fails on unknown licences.

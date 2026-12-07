@@ -10,3 +10,5 @@ out/
 local.properties
 .idea/
 .vscode/
+__pycache__/
+*.py[cod]

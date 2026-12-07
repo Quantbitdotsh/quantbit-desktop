@@ -13,4 +13,13 @@ class DesktopEntryPointTest {
         assertTrue(Modifier.isStatic(entryPoint.modifiers))
         assertEquals(Void.TYPE, entryPoint.returnType)
     }
+
+    @Test
+    fun `bundled window icon is a valid local image`() {
+        val resource = requireNotNull(DesktopCopy::class.java.getResource("/icons/quantbit.png"))
+        val icon = javax.imageio.ImageIO.read(resource)
+
+        assertEquals(256, icon.width)
+        assertEquals(256, icon.height)
+    }
 }

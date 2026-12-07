@@ -18,3 +18,7 @@ Space Grotesk and IBM Plex Mono are sourced from `google/fonts` commit `4662aa00
 The Gradle wrapper is retained from the pinned upstream. Third-party dependency versions are pinned in `desktopApp/build.gradle.kts` and retain their respective licences.
 
 No private keys, credentials, local machine paths, device identifiers, personal messages, live location, or raw logs are included in this publication.
+
+The QUANTBIT window and installer icon is original to this project and uses the Prism Lattice geometry; no third-party logo asset is used.
+
+Corresponding source and release documentation are published at <https://github.com/Quantbitdotsh/quantbit-desktop>.

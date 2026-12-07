@@ -13,8 +13,12 @@ The desktop pilot does not claim that Android Bluetooth transports, identities, 
 
 ## Fonts and build tooling
 
-Space Grotesk and IBM Plex Mono are sourced from `google/fonts` commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`. Their SIL Open Font License texts are bundled under `desktopApp/src/main/resources/licenses/`.
+Space Grotesk and IBM Plex Mono are sourced from `google/fonts` commit `4662aa00aa3cbe69de11428b65ead922c2ab9683`. Their SIL Open Font License texts are bundled under `desktopApp/src/desktopMain/resources/licenses/`.
 
 The Gradle wrapper is retained from the pinned upstream. Third-party dependency versions are pinned in `desktopApp/build.gradle.kts` and retain their respective licences.
 
 No private keys, credentials, local machine paths, device identifiers, personal messages, live location, or raw logs are included in this publication.
+
+The QUANTBIT window and installer icon is original to this project and uses the Prism Lattice geometry; no third-party logo asset is used.
+
+Corresponding source and release documentation are published at <https://github.com/Quantbitdotsh/quantbit-desktop>.

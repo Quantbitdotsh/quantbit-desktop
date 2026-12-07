@@ -1,0 +1,55 @@
+import hashlib
+import unittest
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).parent))
+import audit_runtime_licenses as audit
+
+
+class RuntimeLicenseAuditTest(unittest.TestCase):
+    def test_artifact_content_distinguishes_same_named_jars(self):
+        first = hashlib.md5(b"first").hexdigest()
+        second = hashlib.md5(b"second").hexdigest()
+        report = f"""
+androidx.compose.runtime:runtime-desktop:1.12.0|{first}
+org.jetbrains.compose.runtime:runtime-desktop:1.12.0|{second}
+some irrelevant log line
+"""
+        self.assertEqual(
+            {
+                first: ("androidx.compose.runtime", "runtime-desktop", "1.12.0"),
+                second: ("org.jetbrains.compose.runtime", "runtime-desktop", "1.12.0"),
+            },
+            audit.parse_artifact_report(report),
+        )
+
+    def test_extracted_native_library_maps_back_to_its_source(self):
+        digest = hashlib.sha256(b"native-dll").hexdigest()
+        report = f"org.jetbrains.skiko:skiko-awt-runtime-windows-x64:0.150.1|{'0' * 32}|{digest}"
+
+        self.assertEqual(
+            {digest: ("org.jetbrains.skiko", "skiko-awt-runtime-windows-x64", "0.150.1")},
+            audit.parse_native_aliases(report),
+        )
+
+    def test_license_names_are_normalized_without_guessing(self):
+        self.assertEqual("Apache-2.0", audit.normalise_license("The Apache Software License, Version 2.0"))
+        self.assertEqual("MIT", audit.normalise_license("Bouncy Castle Licence"))
+        self.assertEqual("BSD-3-Clause", audit.normalise_license("BSD 3-Clause"))
+        with self.assertRaises(ValueError):
+            audit.normalise_license("Unspecified")
+
+    def test_pom_license_and_parent_coordinate_are_read(self):
+        pom = """<project xmlns="http://maven.apache.org/POM/4.0.0">
+<parent><groupId>example.parent</groupId><artifactId>parent</artifactId><version>1.0</version></parent>
+<licenses><license><name>Apache-2.0</name><url>https://example.invalid/license</url></license></licenses>
+</project>"""
+        info = audit.parse_pom(pom)
+        self.assertEqual("Apache-2.0", info.name)
+        self.assertEqual("https://example.invalid/license", info.url)
+        self.assertEqual(("example.parent", "parent", "1.0"), info.parent)
+
+
+if __name__ == "__main__":
+    unittest.main()
