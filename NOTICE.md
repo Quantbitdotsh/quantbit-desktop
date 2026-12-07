@@ -19,6 +19,6 @@ The Gradle wrapper is retained from the pinned upstream. Third-party dependency 
 
 No private keys, credentials, local machine paths, device identifiers, personal messages, live location, or raw logs are included in this publication.
 
-The QUANTBIT window and installer icon is original to this project and uses the Prism Lattice geometry; no third-party logo asset is used.
+The official QUANTBIT pixel-arch mark was supplied by the project owner on 7 December 2026. The bundled interface, window and installer icons preserve its colours and transparency, with empty outer bounds trimmed and display sizes derived from that source. No third-party logo asset is used.
 
 Corresponding source and release documentation are published at <https://github.com/Quantbitdotsh/quantbit-desktop>.

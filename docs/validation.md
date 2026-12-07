@@ -8,14 +8,14 @@ The working tree implements a native Windows private-message staging path alongs
 | --- | --- |
 | Upstream baseline | `permissionlesstech/bitchat-android` commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`, matched to the upstream remote. The operative GPL-3.0 file is preserved. |
 | Full build and checks | `gradlew :desktopApp:desktopTest :desktopApp:check :desktopApp:packageDistributionForCurrentOS` succeeds. Kotlin warnings are errors and Compose compatibility checks pass. No standalone linter is configured. |
-| JVM and Compose tests | **59 tests, 0 failures, 0 errors, 0 skipped** across 19 test suites. Five separate dependency-audit parser tests also pass. |
+| JVM and Compose tests | **61 tests, 0 failures, 0 errors, 0 skipped** across 19 test suites. Five separate dependency-audit parser tests also pass. |
 | Protected identity | Per-user Windows DPAPI through JNA protects the identity file. Reload returns the same identity, concurrent loads converge, plaintext is absent from the stored blob, and corrupt data fails closed without creating a replacement identity. |
 | NIP-44 v2 | The official v2 vector resource is tested for conversation keys, message keys, padding, encryption/decryption, Unicode and tamper rejection. Invalid lengths and corrupted payloads fail without plaintext fallback. |
 | NIP-17 | Unsigned kind 14 rumors are sealed as kind 13 and wrapped as kind 1059 with fresh random wrappers. Sender copies preserve the rumor ID. Outer signatures, seals and authorship are checked before acceptance. |
 | Private two-way exchange | Two real native desktop clients exchange encrypted messages in both directions over loopback WebSocket connections. Relay replay and duplicate delivery are idempotent. |
 | Receipt semantics | Relay `OK` means accepted by the relay. Signed application delivery/read receipts are separate. Native A→B and B→A exchanges, automatic delivery and user-triggered read actions were inspected. A false receipt reference is rejected. |
 | Offline and reconnect | A bounded in-memory outbox survives relay outage and reconnect. Replay reaches a recipient that was offline. Queue limits and relay rejection preserve honest status; history and outbox do not survive application restart. |
-| Peer/draft UI | Peer keys are validated before identity or network access. Drafts stay with their peer. Invalid identity data produces an error rather than silently replacing the key. Small windows provide a scrollable private panel and bounded timeline rather than a zero-height message list. |
+| Peer/draft UI | Peer keys are validated before identity or network access. Drafts stay with their peer. Invalid identity data produces an error rather than silently replacing the key. The preview-aligned workspace uses a channel rail, conversation header, bottom-aligned message bubbles and a pinned composer. Wide windows add an observed relay-transport panel. Small windows retain the message, read/anatomy actions and composer without a zero-height timeline or page-level scrolling. |
 | Private anatomy | Six layers show plaintext payload size, NIP-44 ECDH/content encryption and NIP-17 gift wrap. Noise, BLE and mesh are not shown as used on this route. Receipt limits, unknown hops and inapplicable TTL remain visible. |
 | Public local flow | Signed kind 20000 `g=s` messages remain supported and plaintext. Relay acceptance is not presented as recipient delivery. |
 | Native reduced motion | The native reduced-motion switch was enabled. Anatomy opens immediately, shows the private route and closes with Escape. Compose semantics and keyboard behavior are tested; NVDA/JAWS validation is not claimed. |
@@ -23,6 +23,14 @@ The working tree implements a native Windows private-message staging path alongs
 ## Native screenshots
 
 All screenshots contain synthetic messages and disposable fixture identities only. No live location, private contact, device identifier or local filesystem path is displayed.
+
+The current workspace follows the preview's channel / conversation / transport composition and uses the owner-supplied official pixel-arch mark. The two-way reply, recipient read receipt, reduced motion and anatomy were exercised again after this visual redesign.
+
+- [Wide private workspace and recipient read receipt](screenshots/desktop-workspace-private.png) — 1568×1007 pixels.
+- [Compact private workspace and two-way reply](screenshots/desktop-workspace-compact.png) — 934×804 pixels.
+- [Workspace anatomy and reduced motion](screenshots/desktop-workspace-anatomy.png) — 1568×1007 pixels.
+
+The following captures document the earlier staging layout and are retained for its original protocol-validation history:
 
 - [Private recipient delivery](screenshots/desktop-private-delivery.png) — 934×804 pixels.
 - [Two-way encrypted reply](screenshots/desktop-private-reply.png) — 934×804 pixels.
@@ -50,6 +58,6 @@ The following evidence belongs to the earlier public-channel pilot and must not 
 
 ## Current packaging evidence
 
-The current candidate has been packaged locally. The runtime licence audit identifies **55 third-party JARs** from the actual packaged image and resolved Gradle artifacts, with no unknown licences. Tink is no longer present. JNA 5.19.1 is included under its Apache-2.0 option. The final verification script returned `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True` and `Uninstalled=True`. The current local installer is **76,928,512 bytes**, with SHA-256 `ef4cc0994b98a9e29baff5f02be9db55e6156f430a6ddb28e57ced1c8a0fb111`; Authenticode reports `NotSigned`.
+The current candidate has been packaged locally. The runtime licence audit identifies **55 third-party JARs** from the actual packaged image and resolved Gradle artifacts, with no unknown licences. Tink is no longer present. JNA 5.19.1 is included under its Apache-2.0 option. The final verification script returned `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True` and `Uninstalled=True`. The current local installer is **77,780,992 bytes**, with SHA-256 `be20d6c5944a963902fa0507eec409abfeebbde06bd9d001097c6f29866e6b7b`; Authenticode reports `NotSigned`.
 
 The unsigned local installer is `desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.1.0.exe`. This is not a new public release and does not replace the published `v0.1.0-pilot` download. No new installer or working-tree commit has been published by this validation pass.

@@ -1,6 +1,6 @@
 # QUANTBIT desktop
 
-Native Windows desktop pilot built with Kotlin 2.4.20 and Compose Multiplatform 1.12.0. The interface uses the Prism Lattice direction with local Space Grotesk and IBM Plex Mono fonts.
+Native Windows desktop pilot built with Kotlin 2.4.20 and Compose Multiplatform 1.12.0. The interface uses the Prism Lattice direction with local Space Grotesk and IBM Plex Mono fonts, plus the owner-supplied official pixel-arch mark. Its preview-aligned workspace places channels beside the conversation and a pinned composer, with an observed relay-transport panel on wide windows.
 
 The pilot provides an accessible synthetic channel selector, private peer composer, connection state, scrollable message timeline and six-layer message anatomy. Public channels use signed Nostr-compatible kind 20000 events with `g=s` and remain plaintext. Private peers use NIP-44 v2 encrypted payloads in signed NIP-17 gift wraps over a loopback staging relay. Relay `OK` means **accepted by the relay**; recipient delivery and read receipts are separate application-level signals.
 
@@ -38,7 +38,7 @@ Requirements: JDK 21.
 ./gradlew :desktopApp:packageDistributionForCurrentOS
 ```
 
-`check` includes strict Kotlin compilation with warnings as errors, Compose compatibility checks, source contracts, and all JVM/Compose tests. No standalone linter is configured. The current suite has **59 passing tests, zero failures and zero skipped tests**.
+`check` includes strict Kotlin compilation with warnings as errors, Compose compatibility checks, source contracts, and all JVM/Compose tests. No standalone linter is configured. The current suite has **61 passing tests, zero failures and zero skipped tests**.
 
 The packaging command creates an unsigned local application image and a per-user Windows `.exe` pilot installer:
 
@@ -65,7 +65,7 @@ The fixtures, their identities, MockWebServer and the test runner stay in `deskt
 
 ## Validation
 
-The 59 tests cover signed events, official NIP-44 v2 vectors, NIP-17 wrapping, DPAPI identity reload/tamper handling, positional Nostr request serialization, two-way private WebSocket exchange, offline replay/reconnect, signed delivery/read receipts, per-peer drafts, accessible private/public UI state, compact reduced-motion controls, contrast, security-copy boundaries and the JVM launcher entry point.
+The 61 tests cover signed events, official NIP-44 v2 vectors, NIP-17 wrapping, DPAPI identity reload/tamper handling, positional Nostr request serialization, two-way private WebSocket exchange, offline replay/reconnect, signed delivery/read receipts, per-peer drafts, accessible private/public UI state, compact reduced-motion controls, contrast, security-copy boundaries and the JVM launcher entry point.
 
 Native-window checks include actual send/receive, relay acknowledgement, anatomy, Escape, reduced motion, compact layout and execution of the packaged debug image. `powershell -File scripts/verify-installation.ps1` verifies installation, current packaged resources, application startup and clean uninstall. See `docs/validation.md` and `docs/screenshots/`. NVDA/JAWS validation is not claimed.
 

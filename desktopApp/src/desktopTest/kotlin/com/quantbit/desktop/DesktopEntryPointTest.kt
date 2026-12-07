@@ -15,6 +15,15 @@ class DesktopEntryPointTest {
     }
 
     @Test
+    fun `official logo source mark has trimmed alpha bounds`() {
+        val mark = javax.imageio.ImageIO.read(java.io.File("src/desktopMain/composeResources/drawable/quantbit_mark.png"))
+
+        assertEquals(595, mark.width)
+        assertEquals(756, mark.height)
+        assertEquals(0, mark.getRGB(0, 0) ushr 24)
+    }
+
+    @Test
     fun `bundled window icon is a valid local image`() {
         val resource = requireNotNull(DesktopCopy::class.java.getResource("/icons/quantbit.png"))
         val icon = javax.imageio.ImageIO.read(resource)

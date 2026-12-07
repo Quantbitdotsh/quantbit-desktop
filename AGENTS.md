@@ -27,6 +27,7 @@
 - Prism ground is `#0b0b0d`; white ink is limited to `1`, `0.62`, `0.50`, and `0.18` for readable text and hairlines. Spectrum colours are for text, strokes, and glows, not surface fills. Danger red is reserved for a confirmed panic wipe.
 - Use Space Grotesk for display and IBM Plex Mono for body/UI. Keep bundled font licence files.
 - Use 2 dp corners, accessible names, 44 dp or larger touch targets, and a complete reduced-motion path. Do not add Framer Motion or a second UI animation framework.
+- The official owner-supplied pixel-arch mark is in `composeResources/drawable/quantbit_mark.png`; use it rather than redrawing the logo. The workspace follows the preview's channel / conversation / transport composition, with a pinned composer and only observed network state.
 - Keep protocol logic separate from Compose code. Do not simulate a transport, delivery receipt, or observed hop count.
 - Private identity is protected with per-user DPAPI; corrupt or unavailable identity data must fail closed. Outbox, message history and receipts are in-memory only. Private messages use NIP-44 v2 and NIP-17 gift wraps; keep relay acceptance distinct from signed application delivery/read receipts.
 - Only loopback relay staging is implemented. kind 10050 inbox discovery, NIP-42 AUTH, public-client interoperability and Windows BLE are not implemented. Do not claim forward secrecy, post-compromise security, post-quantum security, complete metadata hiding or an independent application audit.

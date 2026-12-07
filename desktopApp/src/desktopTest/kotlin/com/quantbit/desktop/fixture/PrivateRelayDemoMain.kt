@@ -29,7 +29,7 @@ fun main() {
                 visible = aOpen.value,
                 onCloseRequest = { aOpen.value = false },
                 title = "QUANTBIT / A",
-                state = WindowState(size = DpSize(760.dp, 650.dp), position = WindowPosition(0.dp, 60.dp)),
+                state = WindowState(size = DpSize(1280.dp, 820.dp), position = WindowPosition(0.dp, 60.dp)),
             ) {
                 LiveDesktopApp(
                     endpoint = fixture.endpoint,

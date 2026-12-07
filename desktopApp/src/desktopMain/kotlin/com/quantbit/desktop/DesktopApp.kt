@@ -23,12 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.bitchat.android.nostr.NostrIdentity
 import com.quantbit.desktop.generated.resources.Res
-import com.quantbit.desktop.generated.resources.footer_local
-import com.quantbit.desktop.generated.resources.pilot_label
-import com.quantbit.desktop.generated.resources.status_connected
-import com.quantbit.desktop.generated.resources.status_connecting
-import com.quantbit.desktop.generated.resources.status_disconnected
-import com.quantbit.desktop.generated.resources.status_failed
+import com.quantbit.desktop.generated.resources.channel_local
+import com.quantbit.desktop.generated.resources.public_subtitle
 import com.quantbit.desktop.protocol.DesktopMessage
 import com.quantbit.desktop.relay.DesktopConnection
 import com.quantbit.desktop.relay.DesktopConversation
@@ -48,6 +44,9 @@ fun DesktopApp(
     onModeSelected: (DesktopConversationMode) -> Unit = {},
     privateContent: (@Composable (onAnatomy: (DesktopMessage) -> Unit) -> Unit)? = null,
     privateRouteFor: ((DesktopMessage) -> com.quantbit.desktop.protocol.DesktopRoute)? = null,
+    privateConnection: DesktopConnection? = null,
+    privateIdentity: String? = null,
+    onPrivateConnect: (() -> Unit)? = null,
     onChannelSelected: (String) -> Unit,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
@@ -55,68 +54,65 @@ fun DesktopApp(
 ) {
     var reducedMotion by remember { mutableStateOf(false) }
     var selectedMessage by remember { mutableStateOf<DesktopMessage?>(null) }
+    val activeConnection = if (mode == DesktopConversationMode.PRIVATE) {
+        privateConnection ?: DesktopConnection.DISCONNECTED
+    } else {
+        state.connection
+    }
     CompositionLocalProvider(LocalPrismReducedMotion provides reducedMotion) {
         PrismSurface(modifier = Modifier.fillMaxSize()) {
-            Column(modifier = Modifier.fillMaxSize()) {
-                DesktopTopBar(state.connection)
-                HorizontalDivider(color = PrismPalette.Ink18)
-                androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.weight(1f)) {
-                    val compact = maxWidth < 920.dp
-                    Row(modifier = Modifier.fillMaxSize()) {
-                        if (!compact) {
-                            ChannelRail(
-                                channel = state.channel,
-                                mode = mode,
-                                onModeSelected = onModeSelected,
-                                identity = identity,
-                                connection = state.connection,
-                                reducedMotion = reducedMotion,
-                                onChannelSelected = onChannelSelected,
-                                onReducedMotionChange = { reducedMotion = it },
-                                onConnect = onConnect,
-                                modifier = Modifier.width(248.dp),
+            androidx.compose.foundation.layout.BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+                val railWidth = if (maxWidth < 720.dp) 176.dp else 220.dp
+                val showNetwork = maxWidth >= 960.dp
+                Row(modifier = Modifier.fillMaxSize()) {
+                    ChannelRail(
+                        channel = state.channel,
+                        mode = mode,
+                        onModeSelected = onModeSelected,
+                        identity = if (mode == DesktopConversationMode.PRIVATE) privateIdentity.orEmpty() else identity,
+                        connection = activeConnection,
+                        reducedMotion = reducedMotion,
+                        onChannelSelected = onChannelSelected,
+                        onReducedMotionChange = { reducedMotion = it },
+                        onConnect = if (mode == DesktopConversationMode.PRIVATE) onPrivateConnect ?: onConnect else onConnect,
+                        modifier = Modifier.width(railWidth),
+                    )
+                    VerticalDivider(color = PrismPalette.Ink18)
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (mode == DesktopConversationMode.PRIVATE && privateContent != null) {
+                            androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                privateContent { selectedMessage = it }
+                            }
+                        } else {
+                            ConversationHeader(
+                                title = stringResource(Res.string.channel_local),
+                                subtitle = stringResource(Res.string.public_subtitle),
                             )
-                            VerticalDivider(color = PrismPalette.Ink18)
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            if (compact) {
-                                ChannelStrip(
-                                    channel = state.channel,
-                                    mode = mode,
-                                    onModeSelected = onModeSelected,
-                                    connection = state.connection,
-                                    reducedMotion = reducedMotion,
-                                    onReducedMotionChange = { reducedMotion = it },
-                                    onChannelSelected = onChannelSelected,
-                                    onConnect = onConnect,
-                                )
-                                HorizontalDivider(color = PrismPalette.Ink18)
-                            }
-                            if (mode == DesktopConversationMode.PRIVATE && privateContent != null) {
-                                androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
-                                    privateContent { selectedMessage = it }
-                                }
-                            } else {
-                                MessageTimeline(
-                                    messages = state.messages,
-                                    onAnatomy = { selectedMessage = it },
-                                    modifier = Modifier.weight(1f).fillMaxWidth(),
-                                )
-                                HorizontalDivider(color = PrismPalette.Ink18)
-                                MessageComposer(
-                                    draft = state.drafts[state.channel].orEmpty(),
-                                    sending = state.sending,
-                                    connection = state.connection,
-                                    onDraftChange = onDraftChange,
-                                    onSend = onSend,
-                                )
-                            }
+                            HorizontalDivider(color = PrismPalette.Ink18)
+                            MessageTimeline(
+                                messages = state.messages,
+                                onAnatomy = { selectedMessage = it },
+                                modifier = Modifier.weight(1f).fillMaxWidth(),
+                            )
+                            HorizontalDivider(color = PrismPalette.Ink18)
+                            MessageComposer(
+                                draft = state.drafts[state.channel].orEmpty(),
+                                sending = state.sending,
+                                connection = state.connection,
+                                onDraftChange = onDraftChange,
+                                onSend = onSend,
+                            )
                         }
                     }
-                }
-                HorizontalDivider(color = PrismPalette.Ink18)
-                Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 12.dp)) {
-                    SectionLabel(stringResource(Res.string.footer_local))
+                    if (showNetwork) {
+                        VerticalDivider(color = PrismPalette.Ink18)
+                        WorkspaceNetwork(
+                            connection = activeConnection,
+                            private = mode == DesktopConversationMode.PRIVATE,
+                            onConnect = if (mode == DesktopConversationMode.PRIVATE) onPrivateConnect ?: onConnect else onConnect,
+                            modifier = Modifier.width(280.dp),
+                        )
+                    }
                 }
             }
             selectedMessage?.let { message ->
@@ -130,38 +126,6 @@ fun DesktopApp(
                     onDismiss = { selectedMessage = null },
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun DesktopTopBar(connection: DesktopConnection) {
-    Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        PrismBrand()
-        SectionLabel(
-            text = stringResource(Res.string.pilot_label),
-            modifier = Modifier.padding(start = 24.dp),
-        )
-        Row(
-            modifier = Modifier.weight(1f).padding(start = 24.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.End,
-        ) {
-            SpectrumMark(if (connection == DesktopConnection.CONNECTED) PrismPalette.Cipher else PrismPalette.Frame)
-            SectionLabel(
-                text = stringResource(
-                    when (connection) {
-                        DesktopConnection.CONNECTED -> Res.string.status_connected
-                        DesktopConnection.CONNECTING -> Res.string.status_connecting
-                        DesktopConnection.DISCONNECTED -> Res.string.status_disconnected
-                        DesktopConnection.FAILED -> Res.string.status_failed
-                    },
-                ),
-                modifier = Modifier.padding(start = 8.dp),
-            )
         }
     }
 }
@@ -223,6 +187,9 @@ fun LiveDesktopApp(
             )
         },
         privateRouteFor = controller::routeFor,
+        privateConnection = privateState.conversation?.connection,
+        privateIdentity = privateState.identity?.getShortNpub(),
+        onPrivateConnect = { scope.launch { controller.connectPeer(privateState.peerDraft) } },
         onChannelSelected = conversation::selectChannel,
         onDraftChange = conversation::updateDraft,
         onSend = { scope.launch { conversation.send() } },

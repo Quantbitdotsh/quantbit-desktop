@@ -63,7 +63,7 @@
     <string name="ttl_unused">TTL / NOT APPLICABLE</string>
     <string name="receipt_boundary">Relay acceptance does not prove that a recipient received or read this message.</string>
     <string name="footer_local">DEBUG PILOT / LOCAL RELAY ONLY</string>
-    <string name="footer_ephemeral">EPHEMERAL IDENTITY / NO MESSAGE STORAGE</string>
+    <string name="footer_ephemeral">IN-MEMORY HISTORY / NO CONVERSATION STORAGE</string>
     <string name="private_channel">Private / peer</string>
     <string name="private_channel_detail">NIP-44 / NIP-17 / DPAPI</string>
     <string name="private_peer_accessible">Private peer channel</string>
@@ -98,4 +98,24 @@
     <string name="private_anatomy_cipher">NIP-44 V2 / ENCRYPTED CONTENT</string>
     <string name="private_anatomy_wrap">NIP-17 / GIFT WRAP / KIND 1059</string>
     <string name="private_payload_bytes">PLAINTEXT / %1$d UTF-8 BYTES</string>
+    <string name="channels_heading">CHANNELS</string>
+    <string name="direct_heading">DIRECT</string>
+    <string name="public_subtitle">BROADCAST · PLAINTEXT · KIND 20000</string>
+    <string name="private_subtitle">DIRECT · NIP-44 / NIP-17</string>
+    <string name="network_heading">NETWORK</string>
+    <string name="network_status">Network status</string>
+    <string name="network_staging">STAGING RELAY</string>
+    <string name="network_offline">RELAY OFFLINE</string>
+    <string name="network_you">YOU</string>
+    <string name="network_relay">RELAY</string>
+    <string name="network_peer">PEER</string>
+    <string name="network_caption">OBSERVED TRANSPORT / NOSTR</string>
+    <string name="network_empty">No active relay path. Mesh is not simulated.</string>
+    <string name="network_private_boundary">NIP-44 / NIP-17 · METADATA NOT HIDDEN</string>
+    <string name="network_public_boundary">PUBLIC CONTENT / NOT ENCRYPTED</string>
+    <string name="conversation_hint">Select a message to inspect its six layers.</string>
+    <string name="hops_label">HOPS</string>
+    <string name="ttl_label">TTL</string>
+    <string name="hops_not_observed">NOT OBSERVED</string>
+    <string name="ttl_not_applicable">NOT APPLICABLE</string>
 </resources>

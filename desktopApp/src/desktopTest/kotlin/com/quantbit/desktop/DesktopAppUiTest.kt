@@ -19,7 +19,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import com.quantbit.desktop.protocol.DesktopDeliveryStatus
@@ -164,9 +163,32 @@ class DesktopAppUiTest {
             }
         }
 
-        rule.onNodeWithText("Visible private fixture").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithText("Visible private fixture").assertIsDisplayed()
+        rule.onNodeWithText("Private message").assertIsDisplayed()
         rule.onNodeWithContentDescription("See the anatomy of a message").performClick()
         rule.onNodeWithContentDescription("Anatomy of a message").assertExists()
+    }
+
+    @Test
+    fun `wide workspace exposes the real relay transport panel`() {
+        rule.setContent {
+            Box(modifier = androidx.compose.ui.Modifier.size(1024.dp, 768.dp)) {
+                DesktopApp(
+                    state = DesktopConversationState(connection = DesktopConnection.CONNECTED),
+                    identity = "fixture-npub",
+                    routeFor = { DesktopRoute() },
+                    onChannelSelected = {},
+                    onDraftChange = {},
+                    onSend = {},
+                    onConnect = {},
+                )
+            }
+        }
+
+        rule.onNodeWithContentDescription("Network status").assertIsDisplayed()
+        rule.onNodeWithText("OBSERVED TRANSPORT / NOSTR").assertIsDisplayed()
+        rule.onNodeWithText("PUBLIC CONTENT / NOT ENCRYPTED").assertIsDisplayed()
+        rule.onNodeWithText("Message to local channel").assertIsDisplayed()
     }
 
     @Test
