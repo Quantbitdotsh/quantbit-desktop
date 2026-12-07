@@ -19,11 +19,11 @@ kotlin {
                 implementation(compose.desktop.currentOs)
                 implementation("org.jetbrains.compose.components:components-resources:1.12.0")
                 implementation("org.jetbrains.compose.material3:material3:1.9.0")
-                implementation("com.google.crypto.tink:tink:1.23.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
                 implementation("com.google.code.gson:gson:2.14.0")
                 implementation("com.squareup.okhttp3:okhttp:5.4.0")
                 implementation("org.bouncycastle:bcprov-jdk18on:1.85")
+                implementation("net.java.dev.jna:jna:5.19.1")
             }
         }
         val desktopTest = named("desktopTest") {

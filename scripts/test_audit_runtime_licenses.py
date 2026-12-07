@@ -40,6 +40,15 @@ some irrelevant log line
         with self.assertRaises(ValueError):
             audit.normalise_license("Unspecified")
 
+    def test_dual_license_can_select_apache_when_offered(self):
+        pom = """<project><licenses>
+<license><name>LGPL-2.1-or-later</name></license>
+<license><name>Apache-2.0</name><url>https://www.apache.org/licenses/LICENSE-2.0.txt</url></license>
+</licenses></project>"""
+        info = audit.parse_pom(pom)
+        self.assertEqual("Apache-2.0", info.name)
+        self.assertEqual(["LGPL-2.1-or-later"], info.alternativeLicenses)
+
     def test_pom_license_and_parent_coordinate_are_read(self):
         pom = """<project xmlns="http://maven.apache.org/POM/4.0.0">
 <parent><groupId>example.parent</groupId><artifactId>parent</artifactId><version>1.0</version></parent>

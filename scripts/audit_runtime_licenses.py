@@ -22,6 +22,7 @@ class PomInfo:
     name: str | None
     url: str
     parent: tuple[str, str, str] | None
+    alternativeLicenses: list[str]
 
 
 def parse_artifact_report(report: str) -> dict[str, tuple[str, str, str]]:
@@ -70,8 +71,12 @@ def normalise_license(name: str) -> str:
 
 def parse_pom(text: str) -> PomInfo:
     root = ET.fromstring(text)
-    name = root.find("./{*}licenses/{*}license/{*}name")
-    url = root.find("./{*}licenses/{*}license/{*}url")
+    licenses = root.findall("./{*}licenses/{*}license")
+    selected = next((item for item in licenses if "apache" in item.findtext("./{*}name", default="").lower()), None)
+    if selected is None:
+        selected = licenses[0] if licenses else None
+    name = selected.findtext("./{*}name", default="").strip() if selected is not None else None
+    url = selected.findtext("./{*}url", default="").strip() if selected is not None else ""
     parent = root.find("./{*}parent")
     parent_coordinate = None
     if parent is not None:
@@ -79,9 +84,14 @@ def parse_pom(text: str) -> PomInfo:
         if all(values):
             parent_coordinate = tuple(values)
     return PomInfo(
-        name=name.text.strip() if name is not None and name.text else None,
-        url=url.text.strip() if url is not None and url.text else "",
+        name=name,
+        url=url,
         parent=parent_coordinate,
+        alternativeLicenses=[
+            item.findtext("./{*}name", default="").strip()
+            for item in licenses
+            if item is not selected and item.findtext("./{*}name", default="").strip()
+        ],
     )
 
 
