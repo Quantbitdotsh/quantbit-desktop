@@ -12,6 +12,8 @@ See `docs/desktop-support-matrix.md` for the full support matrix and `docs/publi
 
 ## Install the Windows pilot
 
+**[Download the Windows pilot installer](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe)**
+
 Download `QUANTBIT-Windows-0.1.0-Pilot-Setup.exe` from the [v0.1.0-pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot) and run it. The installer includes the Java runtime, so a separate JDK is not required. It installs for the current user and creates a Start Menu entry. The setup is unsigned; Windows may show an unknown-publisher or SmartScreen warning. This is not a signed production release.
 
 Check the downloaded file against `SHA256SUMS.txt` in the same release:

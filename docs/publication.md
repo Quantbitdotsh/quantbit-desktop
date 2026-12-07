@@ -4,8 +4,8 @@
 
 - Source: <https://github.com/Quantbitdotsh/quantbit-desktop>
 - Windows pilot prerelease: <https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot>
-- Installer asset: `QUANTBIT-Windows-0.1.0-Pilot-Setup.exe`
-- Checksum asset: `SHA256SUMS.txt`
+- Installer asset: [`QUANTBIT-Windows-0.1.0-Pilot-Setup.exe`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe)
+- Checksum asset: [`SHA256SUMS.txt`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/SHA256SUMS.txt)
 
 The owner authorized publication of the sanitized QUANTBIT desktop source and a user-installable Windows pilot to the official QUANTBIT GitHub account. This is an unsigned prerelease, not a production security release or a signed installer.
 

@@ -41,7 +41,16 @@ All screenshots contain synthetic messages and ephemeral/test identities only. N
 - All 57 third-party runtime JARs are mapped to resolved Gradle artifacts and their POM licence declarations in `docs/runtime-licences.md`. Apache-2.0, MIT and BSD-3-Clause are the observed licences; no unknown declarations were accepted. Skiko's extracted DLL is matched to its original native artifact.
 - The four dependency-audit parser/normalization tests pass. Standard licence texts, Bouncy Castle's original notice and Protobuf's original notice are bundled.
 - No credential, private key, personal message, live location or local absolute path was found in the source/history scan.
-- Authorized publication destination: <https://github.com/Quantbitdotsh/quantbit-desktop>, with the `v0.1.0-pilot` prerelease. Public download and checksum verification are recorded after publication.
+- Authorized publication destination: <https://github.com/Quantbitdotsh/quantbit-desktop>, with the `v0.1.0-pilot` prerelease.
+
+## Public verification
+
+- The repository is public and GitHub detects its license as GNU GPL-3.0. The release source commit is `f189d471a2dc8d00762c44385e64ffadb8b4972f`.
+- `v0.1.0-pilot` is marked as a prerelease and contains the Windows installer and `SHA256SUMS.txt`.
+- Public, unauthenticated downloads of both assets return HTTP 200. The downloaded installer passes `sha256sum -c SHA256SUMS.txt` and the checksum file is identical to the local release file.
+- Installer size: **79,218,176 bytes**. SHA-256: `46c4e6773230df93bc03586da205804735fcefbdeed058c0305b04d60f95e983`. The size and digest match the release metadata.
+- The local installation verification finishes with `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True`, and `Uninstalled=True`. No test application process remains.
+- [Source repository](https://github.com/Quantbitdotsh/quantbit-desktop) · [Pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot) · [Installer download](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe) · [SHA-256 file](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/SHA256SUMS.txt)
 
 ## Remaining boundaries
 
