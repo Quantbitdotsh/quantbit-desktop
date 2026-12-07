@@ -35,7 +35,9 @@ Compose semantics and keyboard tests cover channel selection, composer state, ac
 
 ## Cryptography and protocol boundary
 
-The pilot retains selected Nostr protocol implementations and their compatibility identifiers from the pinned upstream. NIP-44 primitives have a JVM round-trip test, but no private desktop conversation is implemented. Public kind 20000 messages are plaintext. Relay `OK` is only an acceptance signal from the local fixture. No independent cryptographic audit, public relay interoperability test, physical BLE test or recipient delivery proof is claimed.
+The pilot retains selected Nostr protocol implementations and their compatibility identifiers from the pinned upstream. The current working-tree candidate implements NIP-44 v2 and NIP-17 private messaging over a loopback staging relay, with official encryption vectors, signed application receipts and DPAPI-protected identity. Public kind 20000 messages remain plaintext. Relay `OK` is only relay acceptance, not recipient delivery.
+
+The published `v0.1.0-pilot` predates this candidate and does not include private conversations. No public deployment of the staging relay is authorized or performed. kind 10050 inbox discovery and NIP-42 AUTH are absent; public-client interoperability is not validated. NIP-44/NIP-17 does not provide forward secrecy, post-compromise security or post-quantum security, and metadata is not completely hidden. No independent application security audit or physical BLE test is claimed.
 
 ## Installation boundary
 

@@ -1,6 +1,6 @@
 # Runtime dependency licence audit
 
-This report covers all 57 third-party JARs in the Windows application image. Coordinates come from resolved Gradle artifacts and each licence is read from its resolved POM or an inherited parent POM, with public Maven fallback when required. Unknown or missing licence declarations fail the audit.
+This report covers all 55 third-party JARs in the Windows application image. Coordinates come from resolved Gradle artifacts and each licence is read from its resolved POM or an inherited parent POM, with public Maven fallback when required. Unknown or missing licence declarations fail the audit.
 
 JAR contents are matched to the resolved Gradle artifacts. For Skiko, the native DLL extracted by packaging is matched to the original JAR's embedded DLL. Embedded JAR notices are preserved. Standard licence texts are also bundled under `packaging/common/licenses/`. Build tools and test-only dependencies are excluded from this runtime list.
 
@@ -23,13 +23,11 @@ JAR contents are matched to the resolved Gradle artifacts. For Skiko, the native
 | `androidx.navigationevent:navigationevent-desktop:1.1.1` | Apache-2.0 | Resolved Gradle POM |
 | `androidx.savedstate:savedstate-compose-desktop:1.4.0` | Apache-2.0 | Resolved Gradle POM |
 | `androidx.savedstate:savedstate-desktop:1.4.0` | Apache-2.0 | Resolved Gradle POM |
-| `com.google.code.findbugs:jsr305:3.0.2` | Apache-2.0 | Resolved Gradle POM |
 | `com.google.code.gson:gson:2.14.0` | Apache-2.0 | Resolved Gradle POM |
-| `com.google.crypto.tink:tink:1.23.0` | Apache-2.0 | Resolved Gradle POM |
 | `com.google.errorprone:error_prone_annotations:2.48.0` | Apache-2.0 | Resolved Gradle POM |
-| `com.google.protobuf:protobuf-java:4.33.6` | BSD-3-Clause | Resolved Gradle POM |
 | `com.squareup.okhttp3:okhttp-jvm:5.4.0` | Apache-2.0 | Resolved Gradle POM |
 | `com.squareup.okio:okio-jvm:3.17.0` | Apache-2.0 | Resolved Gradle POM |
+| `net.java.dev.jna:jna:5.19.1` | Apache-2.0 | Resolved Gradle POM |
 | `org.bouncycastle:bcprov-jdk18on:1.85` | MIT | Resolved Gradle POM |
 | `org.jetbrains:annotations:23.0.0` | Apache-2.0 | Resolved Gradle POM |
 | `org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose-desktop:2.9.6` | Apache-2.0 | Resolved Gradle POM |

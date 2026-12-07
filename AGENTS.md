@@ -15,7 +15,7 @@
 - `./gradlew :desktopApp:desktopTest` runs JVM and Compose regression tests.
 - `./gradlew :desktopApp:check` runs strict Kotlin compilation (warnings as errors), Compose compatibility checks, source contracts, and all tests. No standalone linter is configured.
 - `./gradlew :desktopApp:run` launches the desktop app. Without a fixture it reports the local relay as unavailable.
-- `./gradlew :desktopApp:runLocalRelayDemo` starts the debug-only loopback fixture and native window. Use `-PcompactDemo=true` for the compact layout. Fixture identities and messages are synthetic; this task never contacts a public relay.
+- `./gradlew :desktopApp:runLocalRelayDemo` starts the debug-only loopback fixture and native window. Use `-PcompactDemo=true` for the compact layout. `./gradlew :desktopApp:runPrivateRelayDemo` opens two private NIP-44/NIP-17 clients against a separate loopback staging relay. Fixture identities and messages are synthetic; these tasks never contact a public relay.
 - `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local application image and an unsigned per-user Windows `.exe` pilot installer. Verify installation and the installed application before publishing; this is not production signing. For unattended installation use `/quiet`, not `/S` or `/D`.
 - `python scripts/audit_runtime_licenses.py` audits every runtime JAR after packaging. `python -m unittest scripts/test_audit_runtime_licenses.py` covers its parsing and normalization rules.
 - `powershell -File scripts/verify-installation.ps1` installs the package with `/quiet`, checks current resources, launches and closes the installed app, then uninstalls it with `/qn`. Run this before publishing a release.
@@ -28,4 +28,6 @@
 - Use Space Grotesk for display and IBM Plex Mono for body/UI. Keep bundled font licence files.
 - Use 2 dp corners, accessible names, 44 dp or larger touch targets, and a complete reduced-motion path. Do not add Framer Motion or a second UI animation framework.
 - Keep protocol logic separate from Compose code. Do not simulate a transport, delivery receipt, or observed hop count.
+- Private identity is protected with per-user DPAPI; corrupt or unavailable identity data must fail closed. Outbox, message history and receipts are in-memory only. Private messages use NIP-44 v2 and NIP-17 gift wraps; keep relay acceptance distinct from signed application delivery/read receipts.
+- Only loopback relay staging is implemented. kind 10050 inbox discovery, NIP-42 AUTH, public-client interoperability and Windows BLE are not implemented. Do not claim forward secrecy, post-compromise security, post-quantum security, complete metadata hiding or an independent application audit.
 - Run relevant tests before small conventional commits. Record unresolved upstream failures rather than hiding them.

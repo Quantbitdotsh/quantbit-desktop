@@ -1,57 +1,55 @@
 # Desktop pilot validation
 
-## Verified result
+## Current staging candidate
 
-The local Windows pilot is implemented and validated against its stated scope. It is not a production security release or a signed public release.
+The working tree implements a native Windows private-message staging path alongside the original public local-relay flow. It is not a production security release, public messenger or signed public release. All fixtures use synthetic identities and messages; no live location, personal contact or real user key is used.
 
 | Check | Observed result |
 | --- | --- |
-| Upstream baseline | `permissionlesstech/bitchat-android` commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`, matched to the upstream remote. The operative GPL-3.0 file is preserved; conflicting public-domain statements are not relied on. |
-| Full build and checks | `gradlew :desktopApp:check :desktopApp:packageDistributionForCurrentOS` succeeds. |
-| JVM and Compose tests | **28 tests, 0 failures, 0 errors, 0 skipped** across 12 test suites. |
-| Static checks | Kotlin warnings are errors; Compose compatibility checks pass. Security-copy contracts and readable-ink contrast checks pass. No standalone linter is configured. |
-| Real relay exchange | Two synthetic clients exchange signed messages in both directions through real loopback WebSocket connections. Invalid signatures and non-loopback endpoints are rejected. |
-| Delivery boundary | An accepted local relay `OK` produces `Sent`/“accepted by local relay”, never a recipient delivery or read claim. Route metadata is limited to 256 IDs and contains no message bodies. |
-| Draft behavior | Empty input does not publish. Accepted input clears only after `OK`; subsequent edits and rejected input are preserved. |
-| Native send/receive | A synthetic peer publishes through the fixture. A message typed into the native composer and submitted with Ctrl+Enter is accepted by the fixture and shown in the timeline. |
-| Anatomy | Six layers show the observed relay path. The public payload is plaintext; BLE and mesh layers are not used. Route, payload size, unobserved hops and inapplicable TTL are visible. |
-| Reduced motion | The switch works in default and compact layouts. Layer entry uses no spatial transition in reduced mode, the pointer effect is disabled, and the settled frame after Escape contains no dialog overlay. |
-| Packaged application | The generated Windows AppImage opens the native interface and reports `LOCAL RELAY / UNAVAILABLE` when no fixture is running. |
-| Windows installer | `scripts/verify-installation.ps1` passes `/quiet` installation, current README/licence checks, a working Start Menu target and application startup with the QUANTBIT icon. `/S` and `/D` are not supported substitutions for this installer. |
-| Uninstall | The registered MSI product command with `/qn` exits 0 and removes the installed executable and Start Menu shortcut; the verification script confirms clean removal. |
-| Accessibility module | `jdk.accessibility` is present in the packaged runtime image. Compose semantics and keyboard behavior are tested; NVDA/JAWS validation is not claimed. |
-| Signing | Authenticode reports `NotSigned`. No production signing, installer or update channel is claimed. |
+| Upstream baseline | `permissionlesstech/bitchat-android` commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`, matched to the upstream remote. The operative GPL-3.0 file is preserved. |
+| Full build and checks | `gradlew :desktopApp:desktopTest :desktopApp:check :desktopApp:packageDistributionForCurrentOS` succeeds. Kotlin warnings are errors and Compose compatibility checks pass. No standalone linter is configured. |
+| JVM and Compose tests | **59 tests, 0 failures, 0 errors, 0 skipped** across 19 test suites. Five separate dependency-audit parser tests also pass. |
+| Protected identity | Per-user Windows DPAPI through JNA protects the identity file. Reload returns the same identity, concurrent loads converge, plaintext is absent from the stored blob, and corrupt data fails closed without creating a replacement identity. |
+| NIP-44 v2 | The official v2 vector resource is tested for conversation keys, message keys, padding, encryption/decryption, Unicode and tamper rejection. Invalid lengths and corrupted payloads fail without plaintext fallback. |
+| NIP-17 | Unsigned kind 14 rumors are sealed as kind 13 and wrapped as kind 1059 with fresh random wrappers. Sender copies preserve the rumor ID. Outer signatures, seals and authorship are checked before acceptance. |
+| Private two-way exchange | Two real native desktop clients exchange encrypted messages in both directions over loopback WebSocket connections. Relay replay and duplicate delivery are idempotent. |
+| Receipt semantics | Relay `OK` means accepted by the relay. Signed application delivery/read receipts are separate. Native A→B and B→A exchanges, automatic delivery and user-triggered read actions were inspected. A false receipt reference is rejected. |
+| Offline and reconnect | A bounded in-memory outbox survives relay outage and reconnect. Replay reaches a recipient that was offline. Queue limits and relay rejection preserve honest status; history and outbox do not survive application restart. |
+| Peer/draft UI | Peer keys are validated before identity or network access. Drafts stay with their peer. Invalid identity data produces an error rather than silently replacing the key. Small windows provide a scrollable private panel and bounded timeline rather than a zero-height message list. |
+| Private anatomy | Six layers show plaintext payload size, NIP-44 ECDH/content encryption and NIP-17 gift wrap. Noise, BLE and mesh are not shown as used on this route. Receipt limits, unknown hops and inapplicable TTL remain visible. |
+| Public local flow | Signed kind 20000 `g=s` messages remain supported and plaintext. Relay acceptance is not presented as recipient delivery. |
+| Native reduced motion | The native reduced-motion switch was enabled. Anatomy opens immediately, shows the private route and closes with Escape. Compose semantics and keyboard behavior are tested; NVDA/JAWS validation is not claimed. |
 
 ## Native screenshots
 
-All screenshots contain synthetic messages and ephemeral/test identities only. No live location, private contact, device identifier or local filesystem path is displayed.
+All screenshots contain synthetic messages and disposable fixture identities only. No live location, private contact, device identifier or local filesystem path is displayed.
 
-- [Packaged application without a fixture](screenshots/desktop-packaged-offline.png) — 1568×1007 pixels.
-- [Application installed through the Windows installer](screenshots/desktop-installed.png) — 1568×1007 pixels.
-- [Compact channel and BLE boundary](screenshots/desktop-compact.png) — 1059×867 pixels.
-- [Real relay receipt, accepted composer send and reduced motion](screenshots/desktop-local-relay.png) — 1059×867 pixels.
-- [Six-layer anatomy](screenshots/desktop-anatomy.png) — 1059×867 pixels.
-- [Relay route and payload metrics](screenshots/desktop-anatomy-route.png) — 1059×867 pixels.
+- [Private recipient delivery](screenshots/desktop-private-delivery.png) — 934×804 pixels.
+- [Two-way encrypted reply](screenshots/desktop-private-reply.png) — 934×804 pixels.
+- [Recipient read receipt and private composer](screenshots/desktop-private-read.png) — 934×804 pixels.
+- [Private six-layer anatomy and reduced motion](screenshots/desktop-private-anatomy.png) — 934×804 pixels.
+- [Private relay envelope and route metrics](screenshots/desktop-private-anatomy-route.png) — 934×804 pixels.
 
-## Packaging and licence audit
+## Protocol and security boundaries
 
-- The application jar contains `desktop/strings.properties` and both bundled font licences.
-- `LICENSE.md`, `NOTICE.md` and `THIRD_PARTY_NOTICES.md` are included in the image's resource directory.
-- `LocalRelayFixture`, `LocalRelayDemoMain` and MockWebServer are not packaged.
-- All 57 third-party runtime JARs are mapped to resolved Gradle artifacts and their POM licence declarations in `docs/runtime-licences.md`. Apache-2.0, MIT and BSD-3-Clause are the observed licences; no unknown declarations were accepted. Skiko's extracted DLL is matched to its original native artifact.
-- The four dependency-audit parser/normalization tests pass. Standard licence texts, Bouncy Castle's original notice and Protobuf's original notice are bundled.
-- No credential, private key, personal message, live location or local absolute path was found in the source/history scan.
-- Authorized publication destination: <https://github.com/Quantbitdotsh/quantbit-desktop>, with the `v0.1.0-pilot` prerelease.
+Only **loopback staging** is implemented and validated. No relay has been deployed publicly. kind 10050 inbox discovery and NIP-42 AUTH are not implemented, and interoperability with public relays or other NIP-17 clients has not been tested.
 
-## Public verification
+NIP-44/NIP-17 does not provide forward secrecy, post-compromise security or post-quantum security. This work has not received an independent application security audit. Gift wraps reduce content exposure but do not completely hide metadata. Receipts prove receipt and validation of an application event, not physical device possession or the real-world identity of its author.
 
-- The repository is public and GitHub detects its license as GNU GPL-3.0. The release source commit is `f189d471a2dc8d00762c44385e64ffadb8b4972f`.
-- `v0.1.0-pilot` is marked as a prerelease and contains the Windows installer and `SHA256SUMS.txt`.
-- Public, unauthenticated downloads of both assets return HTTP 200. The downloaded installer passes `sha256sum -c SHA256SUMS.txt` and the checksum file is identical to the local release file.
-- Installer size: **79,218,176 bytes**. SHA-256: `46c4e6773230df93bc03586da205804735fcefbdeed058c0305b04d60f95e983`. The size and digest match the release metadata.
-- The local installation verification finishes with `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True`, and `Uninstalled=True`. No test application process remains.
-- [Source repository](https://github.com/Quantbitdotsh/quantbit-desktop) · [Pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot) · [Installer download](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe) · [SHA-256 file](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/SHA256SUMS.txt)
+DPAPI protects the private identity, not the entire conversation. Outbox, history and receipt state are in-memory. Windows BLE and mesh are unavailable and are never simulated as delivered. The installer remains unsigned and is not a production updater.
 
-## Remaining boundaries
+## Previously published v0.1.0-pilot
 
-Windows BLE, public-relay interoperability, persistent secure identity storage, private desktop conversations, recipient receipts, physical-device validation, production signing and a full screen-reader audit remain outside this pilot. Future destinations or expanded transport claims require separate authorization and validation.
+The following evidence belongs to the earlier public-channel pilot and must not be read as validation of this newer private-message candidate:
+
+- The public repository is <https://github.com/Quantbitdotsh/quantbit-desktop>; the release is `v0.1.0-pilot`, marked as a prerelease.
+- The previous suite had 28 tests. The release source commit is `f189d471a2dc8d00762c44385e64ffadb8b4972f`.
+- Its unsigned installer and `SHA256SUMS.txt` were downloaded unauthenticated with HTTP 200. The installer size was 79,218,176 bytes and SHA-256 was `46c4e6773230df93bc03586da205804735fcefbdeed058c0305b04d60f95e983`.
+- Installation with `/quiet`, application startup and uninstall with `/qn` were verified locally. No production signing was claimed.
+- The old installer does **not** include the DPAPI, NIP-44/NIP-17 private conversation, outbox or recipient-receipt candidate described above.
+
+## Current packaging evidence
+
+The current candidate has been packaged locally. The runtime licence audit identifies **55 third-party JARs** from the actual packaged image and resolved Gradle artifacts, with no unknown licences. Tink is no longer present. JNA 5.19.1 is included under its Apache-2.0 option. The final verification script returned `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True` and `Uninstalled=True`. The current local installer is **76,928,512 bytes**, with SHA-256 `ef4cc0994b98a9e29baff5f02be9db55e6156f430a6ddb28e57ced1c8a0fb111`; Authenticode reports `NotSigned`.
+
+The unsigned local installer is `desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.1.0.exe`. This is not a new public release and does not replace the published `v0.1.0-pilot` download. No new installer or working-tree commit has been published by this validation pass.
