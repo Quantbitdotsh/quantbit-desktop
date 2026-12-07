@@ -6,8 +6,8 @@ This is a native Windows pilot, not a production security release. Checks descri
 | --- | --- | --- |
 | Native Windows window | In implementation | Kotlin 2.4.20, Compose Multiplatform 1.12.0, JDK 21. Native screenshots are required before release. |
 | Public synthetic channel `s` | In implementation | Nostr-compatible kind 20000 events with `g=s`; no live location. |
-| Local relay publication | In implementation | Loopback WebSocket fixture. A relay `OK` means relay acceptance, not recipient delivery. |
-| Two-way fixture receipt | In implementation | Two synthetic identities, real WebSocket connections, signature validation and event deduplication. |
+| Local relay publication | Protocol verified | 17 JVM tests pass. A relay `OK` means relay acceptance, not recipient delivery. |
+| Two-way fixture receipt | Verified on loopback | Two synthetic identities, real WebSocket connections, signature validation and event deduplication. |
 | Six-layer message anatomy | In implementation | Describes the actual public-relay path. Unused and unknown layers must not be presented as observed. |
 | Public-channel confidentiality | Not provided | Public kind 20000 content is plaintext. NIP-44 primitives are ported, but a private desktop conversation flow is not implemented. |
 | Windows BLE discovery and mesh | Not available | Android Bluetooth APIs, routing and identity bridges are not reused as a Windows transport. No BLE success is simulated. |

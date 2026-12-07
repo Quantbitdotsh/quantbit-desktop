@@ -20,6 +20,12 @@ Requirements: JDK 21.
 
 The last command creates a local debug application image, not a signed production installer.
 
+## Validation
+
+The current relay stage passes 17 JVM tests. They cover signed events, NIP-44 round trips, positional Nostr request serialization, two-way WebSocket exchange through a loopback fixture, tamper rejection, replay deduplication, relay acceptance versus recipient delivery, draft preservation, and bounded route metadata. All identities and messages are synthetic; tests never contact a public relay.
+
+The native interface and application image are still being implemented and are not yet validated.
+
 ## Upstream and licences
 
 Protocol adaptations use `permissionlesstech/bitchat-android` at commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`. The operative licence is GNU GPL version 3; see `LICENSE.md` and `NOTICE.md`.

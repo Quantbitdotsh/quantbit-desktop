@@ -74,7 +74,7 @@ sealed class NostrRequest {
          * Serialize request to JSON string
          */
         fun toJson(request: NostrRequest): String {
-            return createGson().toJson(request)
+            return createGson().toJson(request, NostrRequest::class.java)
         }
     }
 }

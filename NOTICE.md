@@ -7,7 +7,7 @@ QUANTBIT desktop is a modified work that adapts selected protocol and visual con
 - `permissionlesstech/bitchat-android`, commit `b1d754870f9adad7fd7cb5004ad465a139a679ad`
 - QUANTBIT Android, commit `a465c416554bcca72c2650df0b97c0149525ba5d`
 
-The upstream Android project is licensed under GNU GPL version 3. That licence is preserved in `LICENSE.md`. The desktop modifications, adapters, native window/application code, relay fixture, and regression tests are dated 7 December 2026 and are marked through the source history.
+The upstream Android project is licensed under GNU GPL version 3. That licence is preserved in `LICENSE.md`. The desktop modifications, adapters, native window/application code, relay fixture, and regression tests are dated 7 December 2026 and are marked through the source history. JVM adaptations replace Android Base64 and logging, use the JVM Tink artifact, and make Nostr request serialization explicitly use the sealed request type so the intended positional protocol frames are emitted.
 
 The desktop pilot does not claim that Android Bluetooth transports, identities, or routing services work unchanged on Windows. Its support matrix must distinguish implemented local-relay behavior from unimplemented Windows BLE.
 
