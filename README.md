@@ -12,17 +12,17 @@ See `docs/desktop-support-matrix.md` for the full support matrix and `docs/publi
 
 ## Install the Windows pilot
 
-**[Download the Windows pilot installer](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe)**
+**[Download the Windows pilot installer](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.2.0-pilot/QUANTBIT-Windows-0.2.0-Pilot-Setup.exe)**
 
-Download `QUANTBIT-Windows-0.1.0-Pilot-Setup.exe` from the [v0.1.0-pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot) and run it. The installer includes the Java runtime, so a separate JDK is not required. It installs for the current user and creates a Start Menu entry. The setup is unsigned; Windows may show an unknown-publisher or SmartScreen warning. This is not a signed production release.
+Download `QUANTBIT-Windows-0.2.0-Pilot-Setup.exe` from the [v0.2.0-pilot release](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.2.0-pilot) and run it. The installer includes the Java runtime, so a separate JDK is not required. It installs for the current user and creates a Start Menu entry. The setup is unsigned; Windows may show an unknown-publisher or SmartScreen warning. This is not a signed production release.
 
 Check the downloaded file against `SHA256SUMS.txt` in the same release:
 
 ```powershell
-Get-FileHash .\QUANTBIT-Windows-0.1.0-Pilot-Setup.exe -Algorithm SHA256
+Get-FileHash .\QUANTBIT-Windows-0.2.0-Pilot-Setup.exe -Algorithm SHA256
 ```
 
-For an unattended installation with the default per-user location, use `.\QUANTBIT-Windows-0.1.0-Pilot-Setup.exe /quiet`. Do not substitute `/S` or `/D` for this package. Installation and uninstallation were exercised locally, and the installed application was opened and inspected. See `docs/validation.md`.
+For an unattended installation with the default per-user location, use `.\QUANTBIT-Windows-0.2.0-Pilot-Setup.exe /quiet`. Do not substitute `/S` or `/D` for this package. Installation and uninstallation were exercised locally, and the installed application was opened and inspected. See `docs/validation.md`.
 
 The installed application supports a **local relay pilot**, not an out-of-the-box public messenger. Without a local relay it reports that the relay is unavailable. Public channel content is plaintext. Private conversations are encrypted, but relay discovery/authentication, persistent conversation history, Windows BLE and production signing remain outside this pilot.
 
@@ -44,7 +44,7 @@ The packaging command creates an unsigned local application image and a per-user
 
 ```text
 desktopApp/build/compose/binaries/main/app/QUANTBIT/QUANTBIT.exe
-desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.1.0.exe
+desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.2.0.exe
 ```
 
 The image and installer include the runtime, `jdk.accessibility`, QUANTBIT icon, GPL/notice files and dependency/font licences. Build outputs are ignored by Git and are only uploaded to the authorized pilot release.

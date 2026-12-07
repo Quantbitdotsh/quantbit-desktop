@@ -5,7 +5,7 @@ param(
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 if (-not $SetupPath) {
-    $SetupPath = Join-Path $repo "desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.1.0.exe"
+    $SetupPath = Join-Path $repo "desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.2.0.exe"
 }
 $setup = (Resolve-Path $SetupPath).Path
 $shortcut = Join-Path $env:APPDATA "Microsoft/Windows/Start Menu/Programs/QUANTBIT/QUANTBIT.lnk"

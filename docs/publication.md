@@ -3,9 +3,9 @@
 ## Official destination
 
 - Source: <https://github.com/Quantbitdotsh/quantbit-desktop>
-- Windows pilot prerelease: <https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.1.0-pilot>
-- Installer asset: [`QUANTBIT-Windows-0.1.0-Pilot-Setup.exe`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/QUANTBIT-Windows-0.1.0-Pilot-Setup.exe)
-- Checksum asset: [`SHA256SUMS.txt`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.1.0-pilot/SHA256SUMS.txt)
+- Windows pilot prerelease: <https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.2.0-pilot>
+- Installer asset: [`QUANTBIT-Windows-0.2.0-Pilot-Setup.exe`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.2.0-pilot/QUANTBIT-Windows-0.2.0-Pilot-Setup.exe)
+- Checksum asset: [`SHA256SUMS.txt`](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.2.0-pilot/SHA256SUMS.txt)
 
 The owner authorized publication of the sanitized QUANTBIT desktop source and a user-installable Windows pilot to the official QUANTBIT GitHub account. This is an unsigned prerelease, not a production security release or a signed installer.
 
@@ -37,7 +37,7 @@ Compose semantics and keyboard tests cover channel selection, composer state, ac
 
 The pilot retains selected Nostr protocol implementations and their compatibility identifiers from the pinned upstream. The current working-tree candidate implements NIP-44 v2 and NIP-17 private messaging over a loopback staging relay, with official encryption vectors, signed application receipts and DPAPI-protected identity. Public kind 20000 messages remain plaintext. Relay `OK` is only relay acceptance, not recipient delivery.
 
-The published `v0.1.0-pilot` predates this candidate and does not include private conversations. No public deployment of the staging relay is authorized or performed. kind 10050 inbox discovery and NIP-42 AUTH are absent; public-client interoperability is not validated. NIP-44/NIP-17 does not provide forward secrecy, post-compromise security or post-quantum security, and metadata is not completely hidden. No independent application security audit or physical BLE test is claimed.
+The `v0.2.0-pilot` prerelease includes private conversations and the preview-aligned official-brand workspace. The older `v0.1.0-pilot` remains a separate public-channel-only release. No public deployment of the staging relay is authorized or performed. kind 10050 inbox discovery and NIP-42 AUTH are absent; public-client interoperability is not validated. NIP-44/NIP-17 does not provide forward secrecy, post-compromise security or post-quantum security, and metadata is not completely hidden. No independent application security audit or physical BLE test is claimed.
 
 ## Installation boundary
 
