@@ -60,4 +60,8 @@ The following evidence belongs to the earlier public-channel pilot and must not 
 
 The current candidate has been packaged locally. The runtime licence audit identifies **55 third-party JARs** from the actual packaged image and resolved Gradle artifacts, with no unknown licences. Tink is no longer present. JNA 5.19.1 is included under its Apache-2.0 option. The final verification script returned `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True` and `Uninstalled=True`. The current local installer is **77,780,992 bytes**, with SHA-256 `1216d90a2588822957efaf178e05a62c4d4c82603dfe3209c0dd5a9a8983231a`; Authenticode reports `NotSigned`.
 
-The unsigned local installer is `desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.2.0.exe`. This is not a new public release and does not replace the published `v0.1.0-pilot` download. No new installer or working-tree commit has been published by this validation pass.
+The unsigned local installer is `desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.2.0.exe`.
+
+The [`v0.2.0-pilot` prerelease](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.2.0-pilot) targets source commit `55e705feb5193170279110e16ea347486094fd0e`. Its friendly installer asset and `SHA256SUMS.txt` both returned HTTP 200 to unauthenticated downloads. The downloaded installer passed `sha256sum -c SHA256SUMS.txt`, its 77,780,992-byte size matched, and the checksum file was identical to the locally verified asset. The official logo downloaded from the public source repository was also byte-identical to the bundled source asset.
+
+The older `v0.1.0-pilot` remains a separate public-channel-only release. No staging relay is publicly deployed, and no production signing or out-of-the-box public-messenger capability is claimed.

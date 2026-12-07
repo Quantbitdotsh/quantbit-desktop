@@ -35,13 +35,21 @@ Compose semantics and keyboard tests cover channel selection, composer state, ac
 
 ## Cryptography and protocol boundary
 
-The pilot retains selected Nostr protocol implementations and their compatibility identifiers from the pinned upstream. The current working-tree candidate implements NIP-44 v2 and NIP-17 private messaging over a loopback staging relay, with official encryption vectors, signed application receipts and DPAPI-protected identity. Public kind 20000 messages remain plaintext. Relay `OK` is only relay acceptance, not recipient delivery.
+The pilot retains selected Nostr protocol implementations and their compatibility identifiers from the pinned upstream. The current prerelease implements NIP-44 v2 and NIP-17 private messaging over a loopback staging relay, with official encryption vectors, signed application receipts and DPAPI-protected identity. Public kind 20000 messages remain plaintext. Relay `OK` is only relay acceptance, not recipient delivery.
 
 The `v0.2.0-pilot` prerelease includes private conversations and the preview-aligned official-brand workspace. The older `v0.1.0-pilot` remains a separate public-channel-only release. No public deployment of the staging relay is authorized or performed. kind 10050 inbox discovery and NIP-42 AUTH are absent; public-client interoperability is not validated. NIP-44/NIP-17 does not provide forward secrecy, post-compromise security or post-quantum security, and metadata is not completely hidden. No independent application security audit or physical BLE test is claimed.
 
 ## Installation boundary
 
 The installer includes a Java runtime and creates a per-user Start Menu entry. Windows may warn about the unsigned publisher. Users should verify the SHA-256 checksum. `/quiet` selects unattended installation with the default per-user location; `/S` and `/D` are not supported substitutions. The installed app requires a local relay fixture for messaging; it does not provide an out-of-the-box public messenger or Windows BLE transport.
+
+## Public verification — v0.2.0-pilot
+
+- Release target: `55e705feb5193170279110e16ea347486094fd0e`.
+- `v0.2.0-pilot` is a public prerelease, not a draft, with the friendly Windows installer and `SHA256SUMS.txt`.
+- Both public assets return HTTP 200 without authentication. The installer is 77,780,992 bytes and its SHA-256 is `1216d90a2588822957efaf178e05a62c4d4c82603dfe3209c0dd5a9a8983231a`.
+- The public installer passes the published checksum and matches the locally installed, launched and uninstalled package.
+- The official pixel-arch source mark is publicly accessible and byte-identical to the local bundled asset.
 
 ## Future external changes
 
