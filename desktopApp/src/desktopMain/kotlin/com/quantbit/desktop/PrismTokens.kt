@@ -28,6 +28,7 @@ object PrismPalette {
     val Hop = Color(0xFFFF2FB3)
     val Relay = Color(0xFF7A5CFF)
     val Panic = Color(0xFFFF3B3B)
+    val Spectrum = listOf(Payload, Handshake, Cipher, Frame, Hop, Relay)
 }
 
 object PrismShape {

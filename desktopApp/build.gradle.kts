@@ -1,5 +1,3 @@
-@file:OptIn(org.jetbrains.compose.ExperimentalComposeLibrary::class)
-
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 
 plugins {
@@ -11,12 +9,16 @@ plugins {
 kotlin {
     jvm("desktop")
 
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+    }
+
     sourceSets {
         val desktopMain = named("desktopMain") {
             dependencies {
                 implementation(compose.desktop.currentOs)
-                implementation(compose.components.resources)
-                implementation(compose.material3)
+                implementation("org.jetbrains.compose.components:components-resources:1.12.0")
+                implementation("org.jetbrains.compose.material3:material3:1.9.0")
                 implementation("com.google.crypto.tink:tink:1.23.0")
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.11.0")
                 implementation("com.google.code.gson:gson:2.14.0")
@@ -29,7 +31,8 @@ kotlin {
                 implementation(kotlin("test-junit"))
                 implementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.11.0")
                 implementation("com.squareup.okhttp3:mockwebserver3:5.4.0")
-                implementation(compose.uiTest)
+                implementation("org.jetbrains.compose.ui:ui-test:1.12.0")
+                implementation("org.jetbrains.compose.ui:ui-test-junit4:1.12.0")
             }
         }
     }
@@ -45,12 +48,24 @@ compose.desktop {
         mainClass = "com.quantbit.desktop.MainKt"
 
         nativeDistributions {
-            targetFormats(TargetFormat.AppImage, TargetFormat.Exe)
+            targetFormats(TargetFormat.AppImage)
             packageName = "QUANTBIT"
             packageVersion = "0.1.0"
             description = "Native QUANTBIT Windows desktop pilot"
             vendor = "QUANTBIT contributors"
             copyright = "QUANTBIT contributors"
+            modules("jdk.accessibility")
+            appResourcesRootDir = rootProject.layout.projectDirectory.dir("packaging")
         }
     }
+}
+
+tasks.register<JavaExec>("runLocalRelayDemo") {
+    group = "application"
+    description = "Run the native window with a synthetic loopback relay fixture"
+    val testCompilation = kotlin.targets["desktop"].compilations["test"]
+    classpath = files(testCompilation.output.allOutputs, testCompilation.runtimeDependencyFiles)
+    mainClass = "com.quantbit.desktop.fixture.LocalRelayDemoMainKt"
+    systemProperty("quantbit.demo.compact", providers.gradleProperty("compactDemo").orElse("false").get())
+    dependsOn("desktopTestClasses")
 }

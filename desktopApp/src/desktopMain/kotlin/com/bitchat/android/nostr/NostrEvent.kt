@@ -35,7 +35,11 @@ data class NostrEvent(
                     pubkey = json["pubkey"] as? String ?: return null,
                     createdAt = (json["created_at"] as? Number)?.toInt() ?: return null,
                     kind = (json["kind"] as? Number)?.toInt() ?: return null,
-                    tags = (json["tags"] as? List<List<String>>) ?: return null,
+                    tags = (json["tags"] as? List<*>)?.map { tag ->
+                        (tag as? List<*>)?.map { value ->
+                            value as? String ?: return null
+                        } ?: return null
+                    } ?: return null,
                     content = json["content"] as? String ?: return null,
                     sig = json["sig"] as? String?
                 )

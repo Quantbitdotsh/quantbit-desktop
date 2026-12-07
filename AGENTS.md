@@ -13,13 +13,15 @@
 
 - Use JDK 21 and the versions pinned in `desktopApp/build.gradle.kts`.
 - `./gradlew :desktopApp:desktopTest` runs JVM and Compose regression tests.
-- `./gradlew :desktopApp:run` launches the desktop app.
+- `./gradlew :desktopApp:check` runs strict Kotlin compilation (warnings as errors), Compose compatibility checks, source contracts, and all tests. No standalone linter is configured.
+- `./gradlew :desktopApp:run` launches the desktop app. Without a fixture it reports the local relay as unavailable.
+- `./gradlew :desktopApp:runLocalRelayDemo` starts the debug-only loopback fixture and native window. Use `-PcompactDemo=true` for the compact layout. Fixture identities and messages are synthetic; this task never contacts a public relay.
 - `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local debug application image, not a signed release.
 - Keep test outcomes deterministic and bounded. Do not use real relays or arbitrary sleeps.
 
 ## Code and visual rules
 
-- Product copy belongs in `desktopApp/src/desktopMain/composeResources/values/strings.xml` and the small window-title bundle under `desktopApp/src/main/resources/desktop/`.
+- Product copy belongs in `desktopApp/src/desktopMain/composeResources/values/strings.xml` and the small window-title bundle under `desktopApp/src/desktopMain/resources/desktop/`.
 - Prism ground is `#0b0b0d`; white ink is limited to `1`, `0.62`, `0.50`, and `0.18` for readable text and hairlines. Spectrum colours are for text, strokes, and glows, not surface fills. Danger red is reserved for a confirmed panic wipe.
 - Use Space Grotesk for display and IBM Plex Mono for body/UI. Keep bundled font licence files.
 - Use 2 dp corners, accessible names, 44 dp or larger touch targets, and a complete reduced-motion path. Do not add Framer Motion or a second UI animation framework.
