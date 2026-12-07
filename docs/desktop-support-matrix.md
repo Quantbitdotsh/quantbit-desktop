@@ -4,16 +4,21 @@ This is a native Windows pilot, not a production security release. Checks descri
 
 | Capability | Status | Evidence and boundary |
 | --- | --- | --- |
-| Native Windows window | In implementation | Kotlin 2.4.20, Compose Multiplatform 1.12.0, JDK 21. Native screenshots are required before release. |
-| Public synthetic channel `s` | In implementation | Nostr-compatible kind 20000 events with `g=s`; no live location. |
-| Local relay publication | Protocol verified | 17 JVM tests pass. A relay `OK` means relay acceptance, not recipient delivery. |
-| Two-way fixture receipt | Verified on loopback | Two synthetic identities, real WebSocket connections, signature validation and event deduplication. |
-| Six-layer message anatomy | In implementation | Describes the actual public-relay path. Unused and unknown layers must not be presented as observed. |
+| Native Windows window | Verified locally | Kotlin 2.4.20, Compose Multiplatform 1.12.0, JDK 21. Default and compact native screenshots are inspected. |
+| Public synthetic channel `s` | Implemented for the fixture | Signed Nostr-compatible kind 20000 events with `g=s`; no live location. |
+| Local relay publication | Verified on loopback | Real WebSocket publication and `OK` handling. Acceptance means local relay acceptance, not recipient delivery. |
+| Two-way fixture receipt | Verified on loopback | Two synthetic identities exchange messages in both directions; signature validation and replay deduplication are tested. |
+| Composer and drafts | Verified | Blank drafts are retained without network activity. Accepted drafts clear; later edits and rejected drafts are preserved. |
+| Six-layer message anatomy | Verified | Native and Compose UI checks show used/unused layers for the actual relay path. Hops and TTL are not invented. |
+| Keyboard and reduced motion | Verified within Compose | Accessible action names, channel selection, Ctrl+Enter, dialog Escape and immediate reduced-motion paths are tested. Compact layout retains the motion control. |
+| Readable text contrast | Verified for text tokens | Ink 100/62/50 are tested at 4.5:1 or higher against the ground. Spectral colors are used for strokes/marks rather than low-contrast small text. |
+| Debug application image | Built and executed locally | Windows AppImage with runtime, resource bundle and notices. Authenticode status is `NotSigned`; this is not a production installer. |
 | Public-channel confidentiality | Not provided | Public kind 20000 content is plaintext. NIP-44 primitives are ported, but a private desktop conversation flow is not implemented. |
 | Windows BLE discovery and mesh | Not available | Android Bluetooth APIs, routing and identity bridges are not reused as a Windows transport. No BLE success is simulated. |
-| Recipient delivery/read receipts | Not implemented | No `DELIVERED`, `READ`, hop count or TTL observation is inferred from relay acceptance. |
+| Recipient delivery/read receipts | Not implemented | No recipient delivery, read receipt, hop count or TTL observation is inferred from relay acceptance. |
 | Persistent identity/message vault | Not implemented | The pilot creates an ephemeral in-memory identity and does not persist private keys or message history. |
-| Public internet relays | Not validated | No public relay is contacted by tests or the debug demonstration. |
+| Public internet relays | Not validated | No public relay is contacted by tests or the debug demonstration; the client accepts only local WebSocket endpoints. |
+| Screen-reader validation | Not completed | Compose semantics are tested and `jdk.accessibility` is packaged. Java Access Bridge is disabled by default; no NVDA/JAWS test is claimed. |
 | macOS, iOS and Linux | Not included | This pilot is built and validated for Windows only. |
 | Production signing and updater | Not included | Local packaging is a debug application image, not a signed production installer. |
 
@@ -27,4 +32,4 @@ This is a native Windows pilot, not a production security release. Checks descri
 - Package identifiers in inherited protocol files are retained for compatibility and provenance. They are not displayed as the product name.
 - Space Grotesk and IBM Plex Mono retain their bundled SIL Open Font License notices. Tink JVM 1.23.0 is Apache-2.0; other dependencies retain their respective licences.
 
-Protocol code is adapted from the pinned baseline. Cryptographic compatibility does not constitute an independent security audit. The final build, test, screenshot and packaging results must replace the implementation-stage entries above before publication.
+Protocol code is adapted from the pinned baseline. Cryptographic compatibility does not constitute an independent security audit. See `docs/validation.md` for observed checks, `docs/publication.md` for external-release gates, and `THIRD_PARTY_NOTICES.md` for dependency licensing.
