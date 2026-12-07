@@ -1,0 +1,12 @@
+.gradle/
+build/
+desktopApp/build/
+out/
+*.log
+*.jks
+*.keystore
+*.pem
+*.key
+local.properties
+.idea/
+.vscode/

@@ -1,0 +1,27 @@
+# QUANTBIT desktop pilot
+
+## Scope and privacy
+
+- Native Windows desktop pilot built with Kotlin and Compose Multiplatform. Do not present it as a finished macOS/iOS client or a production security release.
+- Use only synthetic identities, messages, geohashes, and relay fixtures in tests. Never use personal messages, contacts, account keys, live location, hostnames, device identifiers, raw logs, or local absolute paths in source, commits, fixtures, screenshots, or external reports.
+- Do not publish source, artifacts, logs, or device data to an external destination without explicit owner authorization for that destination and content.
+- Keep private keys out of the repository. The local relay fixture must bind to loopback and must not become a public relay.
+- Do not claim physical BLE, real relay delivery, multi-hop, forward secrecy, post-quantum encryption, or production signing without the corresponding implementation and validation.
+- `com.bitchat.android` packages in inherited protocol sources are compatibility identifiers, not the QUANTBIT UI brand. Preserve upstream provenance and GPL-3.0 notices.
+
+## Build and tests
+
+- Use JDK 21 and the versions pinned in `desktopApp/build.gradle.kts`.
+- `./gradlew :desktopApp:desktopTest` runs JVM and Compose regression tests.
+- `./gradlew :desktopApp:run` launches the desktop app.
+- `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local debug application image, not a signed release.
+- Keep test outcomes deterministic and bounded. Do not use real relays or arbitrary sleeps.
+
+## Code and visual rules
+
+- Product copy belongs in `desktopApp/src/desktopMain/composeResources/values/strings.xml` and the small window-title bundle under `desktopApp/src/main/resources/desktop/`.
+- Prism ground is `#0b0b0d`; white ink is limited to `1`, `0.62`, `0.50`, and `0.18` for readable text and hairlines. Spectrum colours are for text, strokes, and glows, not surface fills. Danger red is reserved for a confirmed panic wipe.
+- Use Space Grotesk for display and IBM Plex Mono for body/UI. Keep bundled font licence files.
+- Use 2 dp corners, accessible names, 44 dp or larger touch targets, and a complete reduced-motion path. Do not add Framer Motion or a second UI animation framework.
+- Keep protocol logic separate from Compose code. Do not simulate a transport, delivery receipt, or observed hop count.
+- Run relevant tests before small conventional commits. Record unresolved upstream failures rather than hiding them.
