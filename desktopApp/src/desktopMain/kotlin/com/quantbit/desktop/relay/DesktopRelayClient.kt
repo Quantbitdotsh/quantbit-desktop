@@ -37,7 +37,9 @@ class DesktopRelayClient(
     private val onEvent: (NostrEvent) -> Unit = {},
     private val clock: () -> Long = System::currentTimeMillis,
     private val timeoutMillis: Long = 5_000,
+    private val filters: List<NostrFilter>? = null,
 ) : Closeable {
+    private val subscriptionFilters = filters ?: listOf(NostrFilter.geohashMessages(channel))
     private val client = OkHttpClient()
     private val pending = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
     private val seen = BoundedIdCache(512)
@@ -49,7 +51,8 @@ class DesktopRelayClient(
 
     init {
         requireLoopbackEndpoint(endpoint)
-        require(channel == "s") { "Only the synthetic fixture channel is supported" }
+        if (filters == null) require(channel == "s") { "Only the synthetic fixture channel is supported" }
+        require(subscriptionFilters.isNotEmpty()) { "A relay subscription is required" }
     }
 
     suspend fun connect() = withContext(Dispatchers.Default) {
@@ -69,7 +72,7 @@ class DesktopRelayClient(
                                 }
                                 val subscribed = webSocket.send(
                                     NostrRequest.toJson(
-                                        NostrRequest.Subscribe("local", listOf(NostrFilter.geohashMessages(channel))),
+                                        NostrRequest.Subscribe("local", subscriptionFilters),
                                     ),
                                 )
                                 if (!subscribed) {
@@ -90,12 +93,12 @@ class DesktopRelayClient(
 
                             override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
                                 _connected.value = false
-                                pending.values.forEach { it.complete(false) }
+                                pending.values.forEach { it.completeExceptionally(RelayException(RelayFailure.NOT_CONNECTED)) }
                             }
 
                             override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
                                 _connected.value = false
-                                pending.values.forEach { it.complete(false) }
+                                pending.values.forEach { it.completeExceptionally(RelayException(RelayFailure.CONNECTION_FAILED)) }
                                 if (continuation.isActive) {
                                     continuation.resumeWithException(RelayException(RelayFailure.CONNECTION_FAILED))
                                 }
@@ -125,6 +128,14 @@ class DesktopRelayClient(
                 content = content,
             ),
         )
+        publish(event)
+    }
+
+    suspend fun publish(event: NostrEvent): String = withContext(Dispatchers.Default) {
+        require(event.isValid()) { "Cannot publish an invalid event" }
+        if (closed.get()) throw RelayException(RelayFailure.CLOSED)
+        val activeSocket = socket?.takeIf { _connected.value }
+            ?: throw RelayException(RelayFailure.NOT_CONNECTED)
         val acknowledgement = CompletableDeferred<Boolean>()
         pending[event.id] = acknowledgement
         try {
@@ -150,7 +161,7 @@ class DesktopRelayClient(
             is NostrResponse.Ok -> pending[response.eventId]?.complete(response.accepted)
             is NostrResponse.Event -> {
                 val event = response.event
-                if (event.isValid() && NostrFilter.geohashMessages(channel).matches(event) && seen.add(event.id)) {
+                if (event.isValid() && subscriptionFilters.any { it.matches(event) } && seen.add(event.id)) {
                     onEvent(event)
                 }
             }
@@ -162,7 +173,7 @@ class DesktopRelayClient(
         if (!closed.compareAndSet(false, true)) return
         _connected.value = false
         socket?.close(1000, null)
-        pending.values.forEach { it.complete(false) }
+        pending.values.forEach { it.completeExceptionally(RelayException(RelayFailure.CLOSED)) }
         client.dispatcher.executorService.shutdown()
         client.connectionPool.evictAll()
     }

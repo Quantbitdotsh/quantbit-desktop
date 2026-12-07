@@ -33,6 +33,9 @@ import com.quantbit.desktop.protocol.DesktopMessage
 import com.quantbit.desktop.relay.DesktopConnection
 import com.quantbit.desktop.relay.DesktopConversation
 import com.quantbit.desktop.relay.DesktopConversationState
+import com.quantbit.desktop.relay.PrivateChatController
+import com.quantbit.desktop.identity.DpapiIdentityStore
+import com.quantbit.desktop.identity.IdentityStore
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -41,6 +44,10 @@ fun DesktopApp(
     state: DesktopConversationState,
     identity: String,
     routeFor: (String) -> com.quantbit.desktop.protocol.DesktopRoute,
+    mode: DesktopConversationMode = DesktopConversationMode.PUBLIC,
+    onModeSelected: (DesktopConversationMode) -> Unit = {},
+    privateContent: (@Composable (onAnatomy: (DesktopMessage) -> Unit) -> Unit)? = null,
+    privateRouteFor: ((DesktopMessage) -> com.quantbit.desktop.protocol.DesktopRoute)? = null,
     onChannelSelected: (String) -> Unit,
     onDraftChange: (String) -> Unit,
     onSend: () -> Unit,
@@ -59,6 +66,8 @@ fun DesktopApp(
                         if (!compact) {
                             ChannelRail(
                                 channel = state.channel,
+                                mode = mode,
+                                onModeSelected = onModeSelected,
                                 identity = identity,
                                 connection = state.connection,
                                 reducedMotion = reducedMotion,
@@ -73,6 +82,8 @@ fun DesktopApp(
                             if (compact) {
                                 ChannelStrip(
                                     channel = state.channel,
+                                    mode = mode,
+                                    onModeSelected = onModeSelected,
                                     connection = state.connection,
                                     reducedMotion = reducedMotion,
                                     onReducedMotionChange = { reducedMotion = it },
@@ -81,19 +92,25 @@ fun DesktopApp(
                                 )
                                 HorizontalDivider(color = PrismPalette.Ink18)
                             }
-                            MessageTimeline(
-                                messages = state.messages,
-                                onAnatomy = { selectedMessage = it },
-                                modifier = Modifier.weight(1f).fillMaxWidth(),
-                            )
-                            HorizontalDivider(color = PrismPalette.Ink18)
-                            MessageComposer(
-                                draft = state.drafts[state.channel].orEmpty(),
-                                sending = state.sending,
-                                connection = state.connection,
-                                onDraftChange = onDraftChange,
-                                onSend = onSend,
-                            )
+                            if (mode == DesktopConversationMode.PRIVATE && privateContent != null) {
+                                androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                                    privateContent { selectedMessage = it }
+                                }
+                            } else {
+                                MessageTimeline(
+                                    messages = state.messages,
+                                    onAnatomy = { selectedMessage = it },
+                                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                                )
+                                HorizontalDivider(color = PrismPalette.Ink18)
+                                MessageComposer(
+                                    draft = state.drafts[state.channel].orEmpty(),
+                                    sending = state.sending,
+                                    connection = state.connection,
+                                    onDraftChange = onDraftChange,
+                                    onSend = onSend,
+                                )
+                            }
                         }
                     }
                 }
@@ -105,7 +122,11 @@ fun DesktopApp(
             selectedMessage?.let { message ->
                 AnatomyDialog(
                     message = message,
-                    route = routeFor(message.id),
+                    route = if (mode == DesktopConversationMode.PRIVATE && privateRouteFor != null) {
+                        privateRouteFor(message)
+                    } else {
+                        routeFor(message.id)
+                    },
                     onDismiss = { selectedMessage = null },
                 )
             }
@@ -146,19 +167,62 @@ private fun DesktopTopBar(connection: DesktopConnection) {
 }
 
 @Composable
-fun LiveDesktopApp(endpoint: String, onRelayReady: suspend () -> Unit = {}) {
+fun LiveDesktopApp(
+    endpoint: String,
+    onRelayReady: suspend () -> Unit = {},
+    initialMode: DesktopConversationMode = DesktopConversationMode.PUBLIC,
+    initialPeer: String? = null,
+    initialPrivateMessage: String? = null,
+    identityStore: IdentityStore = DpapiIdentityStore(LocalDataDirectory.identityFile),
+) {
     val identity = remember { NostrIdentity.generate() }
     val conversation = remember { DesktopConversation(endpoint, identity) }
     val state by conversation.state.collectAsState()
     val scope = rememberCoroutineScope()
-    DisposableEffect(conversation) { onDispose { conversation.close() } }
+    val controller = remember(endpoint, identityStore, initialPeer) {
+        PrivateChatController(endpoint, identityStore, scope, initialPeer)
+    }
+    val privateState by controller.state.collectAsState()
+    var mode by remember { mutableStateOf(initialMode) }
+    DisposableEffect(conversation, controller) {
+        onDispose {
+            conversation.close()
+            controller.close()
+        }
+    }
     LaunchedEffect(conversation) {
         if (conversation.connect()) onRelayReady()
+    }
+    LaunchedEffect(initialPeer, initialMode) {
+        if (initialMode == DesktopConversationMode.PRIVATE && initialPeer != null) {
+            val connected = controller.connectPeer(initialPeer)
+            if (connected && initialPrivateMessage != null) {
+                controller.updateDraft(initialPrivateMessage)
+                controller.send()
+            }
+            if (connected) onRelayReady()
+        }
     }
     DesktopApp(
         state = state,
         identity = identity.getShortNpub(),
         routeFor = conversation::routeFor,
+        mode = mode,
+        onModeSelected = { mode = it },
+        privateContent = { onAnatomy ->
+            PrivateChatScreen(
+                state = privateState,
+                onPeerChange = controller::updatePeerDraft,
+                onPeerConnect = { scope.launch { controller.connectPeer(privateState.peerDraft) } },
+                onDraftChange = controller::updateDraft,
+                onSend = { scope.launch { controller.send() } },
+                onMarkRead = { scope.launch { controller.markRead(it) } },
+                onAnatomy = onAnatomy,
+                toDesktopMessage = controller::toDesktopMessage,
+                modifier = Modifier.fillMaxSize(),
+            )
+        },
+        privateRouteFor = controller::routeFor,
         onChannelSelected = conversation::selectChannel,
         onDraftChange = conversation::updateDraft,
         onSend = { scope.launch { conversation.send() } },

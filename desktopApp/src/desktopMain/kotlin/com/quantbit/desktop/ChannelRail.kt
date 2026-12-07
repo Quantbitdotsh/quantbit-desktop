@@ -27,6 +27,9 @@ import com.quantbit.desktop.generated.resources.ble_detail
 import com.quantbit.desktop.generated.resources.ble_label
 import com.quantbit.desktop.generated.resources.ble_unavailable
 import com.quantbit.desktop.generated.resources.channel_detail
+import com.quantbit.desktop.generated.resources.private_channel
+import com.quantbit.desktop.generated.resources.private_channel_detail
+import com.quantbit.desktop.generated.resources.private_peer_accessible
 import com.quantbit.desktop.generated.resources.channel_index
 import com.quantbit.desktop.generated.resources.channel_local
 import com.quantbit.desktop.generated.resources.channel_selection
@@ -40,6 +43,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun ChannelRail(
     channel: String,
+    mode: DesktopConversationMode = DesktopConversationMode.PUBLIC,
+    onModeSelected: (DesktopConversationMode) -> Unit = {},
     identity: String,
     connection: DesktopConnection,
     reducedMotion: Boolean,
@@ -51,9 +56,20 @@ fun ChannelRail(
     Column(modifier = modifier.selectableGroup().padding(20.dp)) {
         SectionLabel(stringResource(Res.string.channel_index))
         ChannelOption(
-            selected = channel == "s",
-            onSelected = { onChannelSelected("s") },
+            selected = mode == DesktopConversationMode.PUBLIC && channel == "s",
+            onSelected = {
+                onChannelSelected("s")
+                onModeSelected(DesktopConversationMode.PUBLIC)
+            },
             modifier = Modifier.padding(top = 16.dp),
+        )
+        ChannelOption(
+            selected = mode == DesktopConversationMode.PRIVATE,
+            title = stringResource(Res.string.private_channel),
+            detail = stringResource(Res.string.private_channel_detail),
+            accessibleName = stringResource(Res.string.private_peer_accessible),
+            onSelected = { onModeSelected(DesktopConversationMode.PRIVATE) },
+            modifier = Modifier.padding(top = 8.dp),
         )
         Column(modifier = Modifier.padding(vertical = 24.dp)) {
             Text(
@@ -107,6 +123,8 @@ fun ChannelRail(
 @Composable
 fun ChannelStrip(
     channel: String,
+    mode: DesktopConversationMode = DesktopConversationMode.PUBLIC,
+    onModeSelected: (DesktopConversationMode) -> Unit = {},
     connection: DesktopConnection,
     reducedMotion: Boolean,
     onReducedMotionChange: (Boolean) -> Unit,
@@ -120,8 +138,19 @@ fun ChannelStrip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ChannelOption(
-                selected = channel == "s",
-                onSelected = { onChannelSelected("s") },
+                selected = mode == DesktopConversationMode.PUBLIC && channel == "s",
+                onSelected = {
+                    onChannelSelected("s")
+                    onModeSelected(DesktopConversationMode.PUBLIC)
+                },
+                modifier = Modifier.weight(1f),
+            )
+            ChannelOption(
+                selected = mode == DesktopConversationMode.PRIVATE,
+                title = stringResource(Res.string.private_channel),
+                detail = stringResource(Res.string.private_channel_detail),
+                accessibleName = stringResource(Res.string.private_peer_accessible),
+                onSelected = { onModeSelected(DesktopConversationMode.PRIVATE) },
                 modifier = Modifier.weight(1f),
             )
             Column(modifier = Modifier.padding(16.dp)) {
@@ -155,10 +184,16 @@ fun ChannelStrip(
 }
 
 @Composable
-private fun ChannelOption(selected: Boolean, onSelected: () -> Unit, modifier: Modifier = Modifier) {
+private fun ChannelOption(
+    selected: Boolean,
+    onSelected: () -> Unit,
+    modifier: Modifier = Modifier,
+    title: String = stringResource(Res.string.channel_local),
+    detail: String = stringResource(Res.string.channel_detail),
+    accessibleName: String = stringResource(Res.string.channel_selection),
+) {
     val interactionSource = remember { MutableInteractionSource() }
     val focused by interactionSource.collectIsFocusedAsState()
-    val accessibleName = stringResource(Res.string.channel_selection)
     Column(
         modifier = modifier
             .heightIn(min = 64.dp)
@@ -183,14 +218,14 @@ private fun ChannelOption(selected: Boolean, onSelected: () -> Unit, modifier: M
         Row(verticalAlignment = Alignment.CenterVertically) {
             SpectrumMark(if (selected) PrismPalette.Handshake else PrismPalette.Ink50)
             Text(
-                text = stringResource(Res.string.channel_local),
+                text = title,
                 style = PrismTypography.body,
                 color = if (selected) PrismPalette.Ink100 else PrismPalette.Ink62,
                 modifier = Modifier.padding(start = 10.dp),
             )
         }
         Text(
-            text = stringResource(Res.string.channel_detail),
+            text = detail,
             style = PrismTypography.meta,
             color = PrismPalette.Ink50,
             modifier = Modifier.padding(top = 6.dp),

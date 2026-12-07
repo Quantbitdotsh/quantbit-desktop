@@ -14,11 +14,12 @@ object Nip17 {
         wrapperIdentity: NostrIdentity = NostrIdentity.generate(),
         timeJitter: (Long) -> Int = { NostrCrypto.randomizeTimestampUpToPast() },
         additionalTags: List<List<String>> = emptyList(),
+        roomParticipants: List<String> = listOf(recipientPublicKeyHex, sender.publicKeyHex),
     ): NostrEvent {
         require(content.isNotBlank()) { "Private message content cannot be blank" }
         require(NostrCrypto.isValidPublicKey(recipientPublicKeyHex)) { "Invalid recipient" }
         require(createdAt > 0) { "Invalid message timestamp" }
-        val participants = listOf(recipientPublicKeyHex, sender.publicKeyHex).distinct()
+        val participants = (roomParticipants + recipientPublicKeyHex + sender.publicKeyHex).distinct()
         val rumor = NostrEvent(
             pubkey = sender.publicKeyHex,
             createdAt = createdAt,
@@ -38,7 +39,7 @@ object Nip17 {
         additionalTags: List<List<String>> = emptyList(),
         wrapperFactory: () -> NostrIdentity = { NostrIdentity.generate() },
     ): List<NostrEvent> = recipients.distinct().map { recipient ->
-        wrap(sender, recipient, content, createdAt, wrapperFactory(), timeJitter, additionalTags)
+        wrap(sender, recipient, content, createdAt, wrapperFactory(), timeJitter, additionalTags, recipients)
     }
 
     internal fun wrapRumor(

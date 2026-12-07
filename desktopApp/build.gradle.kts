@@ -75,6 +75,15 @@ tasks.configureEach {
     }
 }
 
+tasks.register<JavaExec>("runPrivateRelayDemo") {
+    group = "application"
+    description = "Run two native private-message windows against a loopback staging relay"
+    val testCompilation = kotlin.targets["desktop"].compilations["test"]
+    classpath = files(testCompilation.output.allOutputs, testCompilation.runtimeDependencyFiles)
+    mainClass = "com.quantbit.desktop.fixture.PrivateRelayDemoMainKt"
+    dependsOn("desktopTestClasses")
+}
+
 tasks.register<JavaExec>("runLocalRelayDemo") {
     group = "application"
     description = "Run the native window with a synthetic loopback relay fixture"

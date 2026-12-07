@@ -86,7 +86,9 @@ class Nip17Test {
 
         assertEquals(2, events.size)
         assertNotEquals(events[0].pubkey, events[1].pubkey)
+        val delivered = Nip17.unwrap(events[0], bob, alice.publicKeyHex)
         val backup = Nip17.unwrap(events[1], alice, alice.publicKeyHex)
+        assertEquals(delivered.id, backup.id)
         assertEquals("Recoverable private fixture", backup.content)
     }
 

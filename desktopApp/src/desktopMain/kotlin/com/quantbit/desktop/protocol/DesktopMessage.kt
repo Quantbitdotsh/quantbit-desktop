@@ -13,6 +13,7 @@ data class DesktopMessage(
     val deliveryStatus: DesktopDeliveryStatus? = null,
     val senderPublicKey: String = "",
     val outgoing: Boolean = true,
+    val localRead: Boolean = false,
 )
 
 sealed class DesktopDeliveryStatus {

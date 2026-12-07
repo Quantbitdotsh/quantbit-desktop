@@ -28,6 +28,12 @@ import com.quantbit.desktop.generated.resources.status_failed_message
 import com.quantbit.desktop.generated.resources.status_received
 import com.quantbit.desktop.generated.resources.status_sending
 import com.quantbit.desktop.generated.resources.status_unobserved
+import com.quantbit.desktop.generated.resources.private_delivery
+import com.quantbit.desktop.generated.resources.private_read
+import com.quantbit.desktop.generated.resources.private_local_read
+import com.quantbit.desktop.generated.resources.private_outbox_status
+import com.quantbit.desktop.generated.resources.private_mark_read
+import com.quantbit.desktop.generated.resources.private_mark_read_accessible
 import com.quantbit.desktop.protocol.DesktopDeliveryStatus
 import com.quantbit.desktop.protocol.DesktopMessage
 import java.time.Instant
@@ -40,6 +46,7 @@ fun MessageTimeline(
     messages: List<DesktopMessage>,
     onAnatomy: (DesktopMessage) -> Unit,
     modifier: Modifier = Modifier,
+    onMarkRead: ((DesktopMessage) -> Unit)? = null,
 ) {
     if (messages.isEmpty()) {
         Box(modifier = modifier.padding(32.dp), contentAlignment = Alignment.Center) {
@@ -67,14 +74,14 @@ fun MessageTimeline(
     }
     LazyColumn(modifier = modifier, state = listState) {
         items(messages, key = { it.id }) { message ->
-            MessageRow(message = message, onAnatomy = { onAnatomy(message) })
+            MessageRow(message = message, onAnatomy = { onAnatomy(message) }, onMarkRead = onMarkRead)
             HorizontalDivider(color = PrismPalette.Ink18, modifier = Modifier.padding(horizontal = 24.dp))
         }
     }
 }
 
 @Composable
-private fun MessageRow(message: DesktopMessage, onAnatomy: () -> Unit) {
+private fun MessageRow(message: DesktopMessage, onAnatomy: () -> Unit, onMarkRead: ((DesktopMessage) -> Unit)?) {
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 20.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SpectrumMark(if (message.outgoing) PrismPalette.Relay else PrismPalette.Handshake)
@@ -115,7 +122,19 @@ private fun MessageRow(message: DesktopMessage, onAnatomy: () -> Unit) {
                 },
                 modifier = Modifier.weight(1f),
             )
-            if (message.deliveryStatus is DesktopDeliveryStatus.Sent) {
+            if (message.isPrivate && !message.outgoing && onMarkRead != null) {
+                PrismButton(
+                    label = stringResource(Res.string.private_mark_read),
+                    accessibleLabel = stringResource(Res.string.private_mark_read_accessible),
+                    onClick = { onMarkRead(message) },
+                    enabled = !message.localRead,
+                )
+            }
+            if (message.deliveryStatus is DesktopDeliveryStatus.Sent ||
+                message.deliveryStatus is DesktopDeliveryStatus.Delivered ||
+                message.deliveryStatus is DesktopDeliveryStatus.Read ||
+                (message.isPrivate && message.deliveryStatus == null)
+            ) {
                 PrismButton(
                     label = stringResource(Res.string.anatomy_action),
                     accessibleLabel = stringResource(Res.string.anatomy_accessible),
@@ -127,15 +146,16 @@ private fun MessageRow(message: DesktopMessage, onAnatomy: () -> Unit) {
 }
 
 @Composable
-private fun deliveryLabel(message: DesktopMessage): String = when (message.deliveryStatus) {
-    is DesktopDeliveryStatus.Sending -> stringResource(Res.string.status_sending)
-    is DesktopDeliveryStatus.Sent -> stringResource(Res.string.status_accepted)
-    is DesktopDeliveryStatus.Failed -> stringResource(Res.string.status_failed_message)
-    null -> if (message.outgoing) {
-        stringResource(Res.string.status_unobserved)
-    } else {
-        stringResource(Res.string.status_received)
-    }
+private fun deliveryLabel(message: DesktopMessage): String = when {
+    message.localRead -> stringResource(Res.string.private_local_read)
+    message.deliveryStatus is DesktopDeliveryStatus.Sending && message.isPrivate -> stringResource(Res.string.private_outbox_status)
+    message.deliveryStatus is DesktopDeliveryStatus.Sending -> stringResource(Res.string.status_sending)
+    message.deliveryStatus is DesktopDeliveryStatus.Sent -> stringResource(Res.string.status_accepted)
+    message.deliveryStatus is DesktopDeliveryStatus.Delivered -> stringResource(Res.string.private_delivery)
+    message.deliveryStatus is DesktopDeliveryStatus.Read -> stringResource(Res.string.private_read)
+    message.deliveryStatus is DesktopDeliveryStatus.Failed -> stringResource(Res.string.status_failed_message)
+    message.deliveryStatus == null && message.outgoing -> stringResource(Res.string.status_unobserved)
+    message.deliveryStatus == null -> stringResource(Res.string.status_received)
     else -> stringResource(Res.string.status_unobserved)
 }
 

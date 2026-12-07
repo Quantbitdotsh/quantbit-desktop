@@ -3,7 +3,12 @@ package com.quantbit.desktop
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
@@ -14,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.pressKey
 import com.quantbit.desktop.protocol.DesktopDeliveryStatus
@@ -22,6 +28,10 @@ import com.quantbit.desktop.protocol.DesktopRoute
 import com.quantbit.desktop.protocol.DesktopTransport
 import com.quantbit.desktop.relay.DesktopConnection
 import com.quantbit.desktop.relay.DesktopConversationState
+import com.quantbit.desktop.relay.PrivateChatMessage
+import com.quantbit.desktop.relay.PrivateChatState
+import com.quantbit.desktop.relay.PrivateChatUiState
+import com.quantbit.desktop.relay.PrivateDeliveryStatus
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -104,6 +114,59 @@ class DesktopAppUiTest {
         rule.onNodeWithText("PUBLIC PLAINTEXT / NOT ENCRYPTED").assertExists()
         rule.onNodeWithContentDescription("Close anatomy").performKeyInput { pressKey(Key.Escape) }
         rule.onNodeWithContentDescription("Anatomy of a message").assertDoesNotExist()
+    }
+
+    @Test
+    fun `private messages remain visible inside the desktop layout`() {
+        val privateState = PrivateChatUiState(
+            peerPublicKey = "fixture-peer",
+            conversation = PrivateChatState(
+                peerPublicKey = "fixture-peer",
+                messages = listOf(
+                    PrivateChatMessage("private-1", "fixture-peer", "Visible private fixture", 1_700_000_000_000, false, PrivateDeliveryStatus.RECEIVED),
+                ),
+            ),
+        )
+        rule.setContent {
+            Box(modifier = androidx.compose.ui.Modifier.size(760.dp, 650.dp)) {
+                DesktopApp(
+                    state = DesktopConversationState(connection = DesktopConnection.CONNECTED),
+                identity = "fixture-npub",
+                routeFor = { DesktopRoute() },
+                mode = DesktopConversationMode.PRIVATE,
+                privateContent = {
+                    PrivateChatScreen(
+                        state = privateState,
+                        onPeerChange = {},
+                        onPeerConnect = {},
+                        onDraftChange = {},
+                        onSend = {},
+                        onMarkRead = {},
+                        onAnatomy = it,
+                        toDesktopMessage = {
+                            DesktopMessage(
+                                id = it.id,
+                                sender = it.sender,
+                                content = it.content,
+                                timestamp = it.timestamp,
+                                isPrivate = true,
+                                isEncrypted = true,
+                            )
+                        },
+                        modifier = androidx.compose.ui.Modifier.fillMaxSize(),
+                    )
+                },
+                onChannelSelected = {},
+                onDraftChange = {},
+                onSend = {},
+                onConnect = {},
+                )
+            }
+        }
+
+        rule.onNodeWithText("Visible private fixture").performScrollTo().assertIsDisplayed()
+        rule.onNodeWithContentDescription("See the anatomy of a message").performClick()
+        rule.onNodeWithContentDescription("Anatomy of a message").assertExists()
     }
 
     @Test

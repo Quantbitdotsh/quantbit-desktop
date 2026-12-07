@@ -57,6 +57,10 @@ import com.quantbit.desktop.generated.resources.layer_unused
 import com.quantbit.desktop.generated.resources.layer_used
 import com.quantbit.desktop.generated.resources.payload_bytes
 import com.quantbit.desktop.generated.resources.payload_detail
+import com.quantbit.desktop.generated.resources.private_anatomy_cipher
+import com.quantbit.desktop.generated.resources.private_anatomy_wrap
+import com.quantbit.desktop.generated.resources.private_anatomy_handshake
+import com.quantbit.desktop.generated.resources.private_payload_bytes
 import com.quantbit.desktop.generated.resources.plaintext_detail
 import com.quantbit.desktop.generated.resources.receipt_boundary
 import com.quantbit.desktop.generated.resources.relay_detail
@@ -135,7 +139,10 @@ fun AnatomyDialog(message: DesktopMessage, route: DesktopRoute, onDismiss: () ->
                     )
                     Row(modifier = Modifier.padding(top = 12.dp)) {
                         Text(
-                            text = stringResource(Res.string.payload_bytes, anatomy.payloadBytes),
+                            text = stringResource(
+                            if (message.isPrivate) Res.string.private_payload_bytes else Res.string.payload_bytes,
+                            anatomy.payloadBytes,
+                        ),
                             style = PrismTypography.meta,
                             color = PrismPalette.Ink50,
                             modifier = Modifier.weight(1f),
@@ -217,6 +224,9 @@ private fun layerDetail(layer: AnatomyLayer): String = stringResource(
         AnatomyDetail.PAYLOAD -> Res.string.payload_detail
         AnatomyDetail.NOISE_NOT_REQUIRED -> Res.string.handshake_detail
         AnatomyDetail.PUBLIC_PLAINTEXT -> Res.string.plaintext_detail
+        AnatomyDetail.NIP44_CIPHER -> Res.string.private_anatomy_cipher
+        AnatomyDetail.NIP44_ECDH -> Res.string.private_anatomy_handshake
+        AnatomyDetail.NIP17_GIFT_WRAP -> Res.string.private_anatomy_wrap
         AnatomyDetail.BLE_PACKET -> Res.string.frame_detail
         AnatomyDetail.MESH_TTL -> Res.string.hop_detail
         AnatomyDetail.GEOHASH_EPHEMERAL -> Res.string.relay_detail

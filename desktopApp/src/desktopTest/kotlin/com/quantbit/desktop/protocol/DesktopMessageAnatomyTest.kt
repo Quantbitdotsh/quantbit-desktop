@@ -23,6 +23,17 @@ class DesktopMessageAnatomyTest {
     }
 
     @Test
+    fun `private relay anatomy identifies its own key agreement and wrapping`() {
+        val anatomy = desktopAnatomy(message.copy(isPrivate = true, isEncrypted = true), DesktopRoute(DesktopTransport.NOSTR))
+
+        assertEquals(AnatomyDetail.NIP44_ECDH, anatomy.layers[1].detail)
+        assertEquals(AnatomyDetail.NIP44_CIPHER, anatomy.layers[2].detail)
+        assertEquals(AnatomyDetail.NIP17_GIFT_WRAP, anatomy.layers[5].detail)
+        assertEquals(LayerUsage.UNUSED, anatomy.layers[3].usage)
+        assertEquals(LayerUsage.UNUSED, anatomy.layers[4].usage)
+    }
+
+    @Test
     fun `mesh anatomy reports its configured TTL but never invents hops`() {
         val anatomy = desktopAnatomy(
             message.copy(isPrivate = true),

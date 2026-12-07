@@ -35,6 +35,7 @@ enum class AnatomyDetail {
     NOISE_NOT_REQUIRED,
     NOISE_CIPHER,
     NIP44_CIPHER,
+    NIP44_ECDH,
     CHANNEL_CIPHER,
     PUBLIC_PLAINTEXT,
     BLE_PACKET,
@@ -82,7 +83,11 @@ fun desktopAnatomy(message: DesktopMessage, route: DesktopRoute): DesktopAnatomy
             AnatomyLayer(
                 AnatomyLayerId.HANDSHAKE,
                 usage(message.isPrivate && usesMesh),
-                detail(message.isPrivate && usesMesh, AnatomyDetail.NOISE_XX, AnatomyDetail.NOISE_NOT_REQUIRED),
+                detail(
+                    message.isPrivate && usesMesh,
+                    AnatomyDetail.NOISE_XX,
+                    if (message.isPrivate && usesRelay) AnatomyDetail.NIP44_ECDH else AnatomyDetail.NOISE_NOT_REQUIRED,
+                ),
             ),
             AnatomyLayer(
                 AnatomyLayerId.CIPHER,
