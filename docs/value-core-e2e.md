@@ -67,3 +67,26 @@ Use a fresh chain for each run: both tests create a Safe for their owner.
 `VaultControllerIntegrationTest` drives the same flow through `VaultController`, including the backup file, DPAPI-free key store and the deposit/transfer/withdraw action methods.
 
 `./gradlew check` runs the same suites without the integration tests when the variables are absent. The DPAPI secret store test runs only on Windows.
+
+## Run the Vault UI against the local anvil
+
+The Vault reads its chain settings from system properties or environment variables:
+
+| Setting | System property | Environment variable |
+|---|---|---|
+| JSON-RPC URL | `quantbit.vault.rpc` | `QUANTBIT_VAULT_RPC` |
+| Factory address | `quantbit.vault.factory` | `QUANTBIT_VAULT_FACTORY` |
+| Tokens (`address:symbol:decimals,...`) | `quantbit.vault.tokens` | `QUANTBIT_VAULT_TOKENS` |
+| Deploy block for history | `quantbit.vault.deployBlock` | `QUANTBIT_VAULT_DEPLOY_BLOCK` |
+
+From `quantbit-desktop`, with the fixture from section 2 running:
+
+```bash
+QUANTBIT_VAULT_RPC=http://127.0.0.1:8545 \
+QUANTBIT_VAULT_FACTORY=<FACTORY> \
+QUANTBIT_VAULT_TOKENS=<TOKEN>:USDC:6 \
+QUANTBIT_VAULT_DEPLOY_BLOCK=0 \
+./gradlew :desktopApp:run
+```
+
+Open the Vault channel in the rail. Create a Safe with the funded anvil wallet, confirm the backup, then deposit, transfer and withdraw. History appears after the deploy block is set.
