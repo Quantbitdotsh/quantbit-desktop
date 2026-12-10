@@ -32,3 +32,14 @@
 - Private identity is protected with per-user DPAPI; corrupt or unavailable identity data must fail closed. Outbox, message history and receipts are in-memory only. Private messages use NIP-44 v2 and NIP-17 gift wraps; keep relay acceptance distinct from signed application delivery/read receipts.
 - Only loopback relay staging is implemented. kind 10050 inbox discovery, NIP-42 AUTH, public-client interoperability and Windows BLE are not implemented. Do not claim forward secrecy, post-compromise security, post-quantum security, complete metadata hiding or an independent application audit.
 - Run relevant tests before small conventional commits. Record unresolved upstream failures rather than hiding them.
+
+## Value layer (Quantbit Safe)
+
+- Spec: `docs/value-layer-spec.md` (synced from `quantbit-contracts` before B7). Upstream reference: `docs/QRYPTUM_RESEARCH_v2.md` (Qryptum, MIT). Keep MIT notices for derived code in `THIRD_PARTY_NOTICES.md`. Do not use Qryptum names or branding in code, UI or copy.
+- All value-layer protocol logic lives in the `valueCore` module. No Compose imports there.
+- The OTP seed is 32 random bytes generated on the device and sealed like the identity key. Never derive it from a short password and never send it, or anything derived from it, to a server.
+- No server is required for any value-layer operation. Talk to chains through JSON-RPC only.
+- Every crypto primitive (keccak, ABI, EIP-712, secp256k1) must have test vectors checked against a reference implementation.
+- Tests use Robinhood Chain Testnet (chain id `46630`) fixtures or a local Anvil/Hardhat node only. Never use mainnet keys, real funds or personal addresses.
+- Transaction UI states: Signed, Submitted, Included, Confirmed. Never show a transfer as settled before a confirmed receipt.
+- Do not claim post-quantum protection for the value layer until the hybrid suite is implemented and validated.
