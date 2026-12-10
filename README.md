@@ -10,6 +10,8 @@ This is not a production security release. Windows BLE and mesh routing are not 
 
 See `docs/desktop-support-matrix.md` for the full support matrix and `docs/publication.md` before distributing anything externally.
 
+> **Release candidate 0.3.0-pilot.** It adds the testnet-only Vault (Quantbit Safe) and the Shield Wrap demo. It is prepared but **not published**; the public download below remains `v0.2.0-pilot` until the owner publishes the candidate. Release notes: `docs/release-notes-v0.3.0-pilot.md`; checklist: `docs/release-checklist-v0.3.0-pilot.md`.
+
 ## Install the Windows pilot
 
 **[Download the Windows pilot installer](https://github.com/Quantbitdotsh/quantbit-desktop/releases/download/v0.2.0-pilot/QUANTBIT-Windows-0.2.0-Pilot-Setup.exe)**

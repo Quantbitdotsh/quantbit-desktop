@@ -65,3 +65,18 @@ The unsigned local installer is `desktopApp/build/compose/binaries/main/exe/QUAN
 The [`v0.2.0-pilot` prerelease](https://github.com/Quantbitdotsh/quantbit-desktop/releases/tag/v0.2.0-pilot) targets source commit `55e705feb5193170279110e16ea347486094fd0e`. Its friendly installer asset and `SHA256SUMS.txt` both returned HTTP 200 to unauthenticated downloads. The downloaded installer passed `sha256sum -c SHA256SUMS.txt`, its 77,780,992-byte size matched, and the checksum file was identical to the locally verified asset. The official logo downloaded from the public source repository was also byte-identical to the bundled source asset.
 
 The older `v0.1.0-pilot` remains a separate public-channel-only release. No staging relay is publicly deployed, and no production signing or out-of-the-box public-messenger capability is claimed.
+
+## v0.3.0-pilot release candidate (not published)
+
+Local evidence only; no asset was uploaded.
+
+- Version `0.3.0` (release tag planned: `v0.3.0-pilot`).
+- Desktop tests: 84 tests, 1 pre-existing failure (`Nip44Test` CRLF checksum; Git blob unchanged), 2 skipped anvil tests.
+- `valueCore`: crypto, backup, DPAPI, RPC and anvil integration suites pass.
+- Packaging: `desktopApp/build/compose/binaries/main/exe/QUANTBIT-0.3.0.exe`, **78,047,232 bytes**.
+- Local release asset: `dist/QUANTBIT-Windows-0.3.0-Pilot-Setup.exe`, SHA-256 `6098a9cf266170eddeb059cad054f1c0056ce08b205e718987e194a7e9cb6dfd`; Authenticode `NotSigned`.
+- `scripts/verify-installation.ps1`: `Installed=True`, `RuntimeLicencesIncluded=True`, `ReadMeUpdated=True`, `Launched=True`, `Uninstalled=True`.
+- `python scripts/audit_runtime_licenses.py`: 55 third-party JARs, no unknown licences; first-party `valueCore` is excluded and covered by the repository licence.
+- The Vault is testnet-only and unconfigured without a factory address. No public relay is deployed. This candidate is not an audited or signed release.
+
+Publication is gated on owner approval and must follow `docs/release-checklist-v0.3.0-pilot.md`.

@@ -59,6 +59,12 @@ some irrelevant log line
         self.assertEqual("https://example.invalid/license", info.url)
         self.assertEqual(("example.parent", "parent", "1.0"), info.parent)
 
+    def test_first_party_jars_are_not_audited_as_third_party(self):
+        self.assertTrue(audit.is_first_party_jar("desktopApp-desktop-0.1.0-abc.jar"))
+        self.assertTrue(audit.is_first_party_jar("valueCore-0.1.0-abc.jar"))
+        self.assertFalse(audit.is_first_party_jar("bcprov-jdk18on-1.85.jar"))
+        self.assertFalse(audit.is_first_party_jar("kotlin-stdlib-2.4.20.jar"))
+
 
 if __name__ == "__main__":
     unittest.main()

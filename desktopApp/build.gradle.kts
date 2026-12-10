@@ -51,7 +51,7 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.AppImage, TargetFormat.Exe)
             packageName = "QUANTBIT"
-            packageVersion = "0.2.0"
+            packageVersion = "0.3.0"
             description = "Native QUANTBIT Windows desktop pilot"
             vendor = "QUANTBIT contributors"
             copyright = "QUANTBIT contributors"
