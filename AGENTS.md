@@ -14,6 +14,7 @@
 - Use JDK 21 and the versions pinned in `desktopApp/build.gradle.kts`.
 - `./gradlew :desktopApp:desktopTest` runs JVM and Compose regression tests.
 - `./gradlew :desktopApp:check` runs strict Kotlin compilation (warnings as errors), Compose compatibility checks, source contracts, and all tests. No standalone linter is configured.
+- `./gradlew :valueCore:check` runs the value-layer crypto, backup, DPAPI, RPC and anvil integration tests.
 - `./gradlew :desktopApp:run` launches the desktop app. Without a fixture it reports the local relay as unavailable.
 - `./gradlew :desktopApp:runLocalRelayDemo` starts the debug-only loopback fixture and native window. Use `-PcompactDemo=true` for the compact layout. `./gradlew :desktopApp:runPrivateRelayDemo` opens two private NIP-44/NIP-17 clients against a separate loopback staging relay. Fixture identities and messages are synthetic; these tasks never contact a public relay.
 - `./gradlew :desktopApp:packageDistributionForCurrentOS` creates a local application image and an unsigned per-user Windows `.exe` pilot installer. Verify installation and the installed application before publishing; this is not production signing. For unattended installation use `/quiet`, not `/S` or `/D`.
