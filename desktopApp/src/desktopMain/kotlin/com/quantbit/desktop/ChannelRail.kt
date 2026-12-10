@@ -40,6 +40,9 @@ import com.quantbit.desktop.generated.resources.status_connected
 import com.quantbit.desktop.generated.resources.status_connecting
 import com.quantbit.desktop.generated.resources.status_disconnected
 import com.quantbit.desktop.generated.resources.status_failed
+import com.quantbit.desktop.generated.resources.value_heading
+import com.quantbit.desktop.generated.resources.vault_accessible
+import com.quantbit.desktop.generated.resources.vault_channel
 import com.quantbit.desktop.relay.DesktopConnection
 import org.jetbrains.compose.resources.stringResource
 
@@ -87,6 +90,16 @@ fun ChannelRail(
                     onModeSelected(DesktopConversationMode.PUBLIC)
                 },
                 modifier = Modifier.padding(top = 10.dp),
+            )
+            SectionLabel(
+                stringResource(Res.string.value_heading),
+                modifier = Modifier.padding(start = 18.dp, top = 24.dp, bottom = 10.dp),
+            )
+            ChannelOption(
+                selected = mode == DesktopConversationMode.VAULT,
+                title = stringResource(Res.string.vault_channel),
+                accessibleName = stringResource(Res.string.vault_accessible),
+                onSelected = { onModeSelected(DesktopConversationMode.VAULT) },
             )
             SectionLabel(
                 stringResource(Res.string.direct_heading),

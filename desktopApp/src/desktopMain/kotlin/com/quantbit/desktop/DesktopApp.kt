@@ -32,7 +32,11 @@ import com.quantbit.desktop.relay.DesktopConversationState
 import com.quantbit.desktop.relay.PrivateChatController
 import com.quantbit.desktop.identity.DpapiIdentityStore
 import com.quantbit.desktop.identity.IdentityStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import com.quantbit.desktop.vault.VaultConfig
+import com.quantbit.desktop.vault.VaultController
+import com.quantbit.desktop.vault.VaultScreen
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,6 +47,7 @@ fun DesktopApp(
     mode: DesktopConversationMode = DesktopConversationMode.PUBLIC,
     onModeSelected: (DesktopConversationMode) -> Unit = {},
     privateContent: (@Composable (onAnatomy: (DesktopMessage) -> Unit) -> Unit)? = null,
+    vaultContent: (@Composable () -> Unit)? = null,
     privateRouteFor: ((DesktopMessage) -> com.quantbit.desktop.protocol.DesktopRoute)? = null,
     privateConnection: DesktopConnection? = null,
     privateIdentity: String? = null,
@@ -79,7 +84,9 @@ fun DesktopApp(
                     )
                     VerticalDivider(color = PrismPalette.Ink18)
                     Column(modifier = Modifier.weight(1f)) {
-                        if (mode == DesktopConversationMode.PRIVATE && privateContent != null) {
+                        if (mode == DesktopConversationMode.VAULT && vaultContent != null) {
+                            vaultContent()
+                        } else if (mode == DesktopConversationMode.PRIVATE && privateContent != null) {
                             androidx.compose.foundation.layout.Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
                                 privateContent { selectedMessage = it }
                             }
@@ -104,7 +111,7 @@ fun DesktopApp(
                             )
                         }
                     }
-                    if (showNetwork) {
+                    if (showNetwork && mode != DesktopConversationMode.VAULT) {
                         VerticalDivider(color = PrismPalette.Ink18)
                         WorkspaceNetwork(
                             connection = activeConnection,
@@ -147,6 +154,12 @@ fun LiveDesktopApp(
         PrivateChatController(endpoint, identityStore, scope, initialPeer)
     }
     val privateState by controller.state.collectAsState()
+    val vaultConfig = remember { VaultConfig.fromSystemProperties() }
+    val vaultController = remember { VaultController(vaultConfig) }
+    val vaultState by vaultController.state.collectAsState()
+    val vaultTx by vaultController.tx.collectAsState()
+    val vaultHistory by vaultController.history.collectAsState()
+    val vaultAddress = remember { runCatching { vaultController.walletAddress() }.getOrNull() }
     var mode by remember { mutableStateOf(initialMode) }
     DisposableEffect(conversation, controller) {
         onDispose {
@@ -173,6 +186,39 @@ fun LiveDesktopApp(
         routeFor = conversation::routeFor,
         mode = mode,
         onModeSelected = { mode = it },
+        vaultContent = {
+            VaultScreen(
+                state = vaultState,
+                onUnlock = { path, passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.unlock(path, passphrase) }
+                },
+                onLock = vaultController::lock,
+                walletAddress = vaultAddress,
+                onCreate = { path, passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.createSafe(path, passphrase) }
+                },
+                onConfirm = { passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.confirmBackup(passphrase) }
+                },
+                tokens = vaultConfig.tokens,
+                tx = vaultTx,
+                onDeposit = { token, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.deposit(token, amount) }
+                },
+                onTransfer = { token, recipient, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.transfer(token, recipient, amount) }
+                },
+                onWithdraw = { token, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.withdraw(token, amount) }
+                },
+                onRecharge = { path, passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.recharge(path, passphrase) }
+                },
+                history = vaultHistory,
+                historyEnabled = vaultConfig.deployBlock != null,
+                modifier = Modifier.fillMaxSize(),
+            )
+        },
         privateContent = { onAnatomy ->
             PrivateChatScreen(
                 state = privateState,
