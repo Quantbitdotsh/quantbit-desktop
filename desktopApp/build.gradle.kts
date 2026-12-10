@@ -24,6 +24,7 @@ kotlin {
                 implementation("com.squareup.okhttp3:okhttp:5.4.0")
                 implementation("org.bouncycastle:bcprov-jdk18on:1.85")
                 implementation("net.java.dev.jna:jna:5.19.1")
+                implementation(project(":valueCore"))
             }
         }
         val desktopTest = named("desktopTest") {

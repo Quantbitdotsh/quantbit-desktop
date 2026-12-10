@@ -118,4 +118,24 @@
     <string name="ttl_label">TTL</string>
     <string name="hops_not_observed">NOT OBSERVED</string>
     <string name="ttl_not_applicable">NOT APPLICABLE</string>
+    <string name="value_heading">VALUE</string>
+    <string name="vault_channel">Vault</string>
+    <string name="vault_accessible">Quantbit Vault</string>
+    <string name="vault_eyebrow">VAULT / TESTNET</string>
+    <string name="vault_title">Quantbit Safe</string>
+    <string name="vault_intro">Open a Quantbit Safe Backup v1 file to read its Safe. The seed stays in memory for this session.</string>
+    <string name="vault_no_config">Vault RPC is not configured. Set quantbit.vault.rpc to a testnet or local RPC.</string>
+    <string name="vault_backup_path">BACKUP FILE PATH</string>
+    <string name="vault_backup_hint">Absolute path to a .qbsafe.json file</string>
+    <string name="vault_passphrase">PASSPHRASE</string>
+    <string name="vault_unlock">Unlock backup</string>
+    <string name="vault_error">Could not open the backup. Check the file, passphrase and RPC.</string>
+    <string name="vault_choose_another">Choose another backup</string>
+    <string name="vault_safe">SAFE</string>
+    <string name="vault_owner">OWNER</string>
+    <string name="vault_proofs">NEXT PROOF POSITION</string>
+    <string name="vault_balances">RECEIPT BALANCES</string>
+    <string name="vault_no_balances">No receipt token configured.</string>
+    <string name="vault_read_only">Read-only. Create, deposit, transfer and withdraw arrive in the next slice.</string>
+    <string name="vault_lock">Lock vault</string>
 </resources>

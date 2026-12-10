@@ -31,6 +31,8 @@ import com.quantbit.desktop.relay.PrivateChatMessage
 import com.quantbit.desktop.relay.PrivateChatState
 import com.quantbit.desktop.relay.PrivateChatUiState
 import com.quantbit.desktop.relay.PrivateDeliveryStatus
+import com.quantbit.desktop.vault.VaultScreen
+import com.quantbit.desktop.vault.VaultState
 import org.junit.Rule
 import org.junit.Test
 import kotlin.test.assertEquals
@@ -113,6 +115,31 @@ class DesktopAppUiTest {
         rule.onNodeWithText("PUBLIC PLAINTEXT / NOT ENCRYPTED").assertExists()
         rule.onNodeWithContentDescription("Close anatomy").performKeyInput { pressKey(Key.Escape) }
         rule.onNodeWithContentDescription("Anatomy of a message").assertDoesNotExist()
+    }
+
+    @Test
+    fun `vault mode mounts the vault content`() {
+        var mode by mutableStateOf(DesktopConversationMode.PUBLIC)
+        rule.setContent {
+            DesktopApp(
+                state = DesktopConversationState(connection = DesktopConnection.CONNECTED),
+                identity = "fixture-npub",
+                routeFor = { DesktopRoute() },
+                mode = mode,
+                onModeSelected = { mode = it },
+                vaultContent = {
+                    VaultScreen(state = VaultState.NoConfig, onUnlock = { _, _ -> }, onLock = {})
+                },
+                onChannelSelected = {},
+                onDraftChange = {},
+                onSend = {},
+                onConnect = {},
+            )
+        }
+
+        rule.onNodeWithContentDescription("Quantbit Vault").performClick()
+        rule.onNodeWithText("Vault RPC is not configured. Set quantbit.vault.rpc to a testnet or local RPC.")
+            .assertExists()
     }
 
     @Test
