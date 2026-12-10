@@ -142,15 +142,25 @@ def license_for(coordinate: tuple[str, str, str]) -> tuple[str, str, str]:
     raise ValueError(f"No declared licence for {':'.join(coordinate)}")
 
 
+FIRST_PARTY_JAR_PREFIXES = ("desktopApp-desktop-", "valueCore-")
+
+
+def is_first_party_jar(name: str) -> bool:
+    return name.startswith(FIRST_PARTY_JAR_PREFIXES)
+
+
 def runtime_coordinates(report: str) -> list[tuple[str, str, str]]:
     artifacts = parse_artifact_report(report)
     native_aliases = parse_native_aliases(report)
-    jars = [jar for jar in IMAGE.glob("*.jar") if not jar.name.startswith("desktopApp-desktop-")]
+    jars = [jar for jar in IMAGE.glob("*.jar") if not is_first_party_jar(jar.name)]
     resolved = []
     for jar in jars:
         digest = hashlib.md5(jar.read_bytes()).hexdigest()
         if digest in artifacts:
-            resolved.append(artifacts[digest])
+            coordinate = artifacts[digest]
+            if coordinate[0].startswith("com.quantbit"):
+                continue
+            resolved.append(coordinate)
             continue
         with zipfile.ZipFile(jar) as archive:
             embedded = archive.read("skiko-windows-x64.dll") if "skiko-windows-x64.dll" in archive.namelist() else None
