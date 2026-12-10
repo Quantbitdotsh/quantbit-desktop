@@ -158,6 +158,7 @@ fun LiveDesktopApp(
     val vaultController = remember { VaultController(vaultConfig) }
     val vaultState by vaultController.state.collectAsState()
     val vaultTx by vaultController.tx.collectAsState()
+    val vaultHistory by vaultController.history.collectAsState()
     val vaultAddress = remember { runCatching { vaultController.walletAddress() }.getOrNull() }
     var mode by remember { mutableStateOf(initialMode) }
     DisposableEffect(conversation, controller) {
@@ -213,6 +214,8 @@ fun LiveDesktopApp(
                 onRecharge = { path, passphrase ->
                     scope.launch(Dispatchers.IO) { vaultController.recharge(path, passphrase) }
                 },
+                history = vaultHistory,
+                historyEnabled = vaultConfig.deployBlock != null,
                 modifier = Modifier.fillMaxSize(),
             )
         },

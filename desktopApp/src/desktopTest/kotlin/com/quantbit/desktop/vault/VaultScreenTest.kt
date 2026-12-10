@@ -1,11 +1,15 @@
 package com.quantbit.desktop.vault
 
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
+import com.quantbit.valuecore.VaultEvent
+import com.quantbit.valuecore.VaultEventKind
 import java.math.BigInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -206,6 +210,44 @@ class VaultScreenTest {
 
         assertEquals("/tmp/next.qbsafe.json", rechargePath)
         assertEquals("test passphrase", rechargePassphrase)
+    }
+
+    @Test
+    fun `history shows decoded events or its configuration state`() {
+        rule.setContent {
+            VaultScreen(
+                state = unlockedState(proofsRemaining = 42),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                historyEnabled = false,
+            )
+        }
+        rule.onNodeWithText("Set quantbit.vault.deployBlock to load history.").assertIsDisplayed()
+    }
+
+    @Test
+    fun `history renders a decoded deposit`() {
+        rule.setContent {
+            VaultScreen(
+                state = unlockedState(proofsRemaining = 42),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                tokens = listOf(VaultToken("0x4444444444444444444444444444444444444444", "USDC", 6)),
+                historyEnabled = true,
+                history = listOf(
+                    VaultEvent(
+                        kind = VaultEventKind.DEPOSIT,
+                        blockNumber = java.math.BigInteger.valueOf(12),
+                        transactionHash = "0x" + "ab".repeat(32),
+                        token = "0x4444444444444444444444444444444444444444",
+                        amount = java.math.BigInteger.valueOf(1_500_000),
+                    ),
+                ),
+            )
+        }
+        rule.onAllNodesWithText("Deposit").assertCountEquals(2)
+        rule.onNodeWithText("1.5 USDC").assertIsDisplayed()
+        rule.onNodeWithText("BLOCK 12 · 0xabababab…").assertIsDisplayed()
     }
 
     private fun unlockedState(proofsRemaining: Int) = VaultState.Unlocked(

@@ -1,6 +1,7 @@
 package com.quantbit.desktop.vault
 
 import com.quantbit.valuecore.Hex
+import com.quantbit.valuecore.VaultEventKind
 import java.io.File
 import java.math.BigInteger
 import kotlin.io.path.createTempDirectory
@@ -29,6 +30,7 @@ class VaultControllerIntegrationTest {
                 rpcUrl = rpcUrl!!,
                 factory = factory!!,
                 tokens = listOf(VaultToken(token!!, "USDC", 6)),
+                deployBlock = BigInteger.ZERO,
             ),
             keyStore,
         )
@@ -54,6 +56,17 @@ class VaultControllerIntegrationTest {
             assertEquals(96, proofsRemaining(controller))
             assertEquals(BigInteger.ZERO, balance(controller))
             assertEquals(VaultPhase.CONFIRMED, controller.tx.value.phase)
+
+            val kinds = controller.history.value.map { it.kind }
+            assertEquals(
+                listOf(
+                    VaultEventKind.RECEIPT_TOKEN,
+                    VaultEventKind.DEPOSIT,
+                    VaultEventKind.TRANSFER,
+                    VaultEventKind.WITHDRAW,
+                ),
+                kinds,
+            )
         } finally {
             directory.deleteRecursively()
         }

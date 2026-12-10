@@ -11,6 +11,8 @@ import com.quantbit.valuecore.OtpChain
 import com.quantbit.valuecore.RpcReceipt
 import com.quantbit.valuecore.Secp256k1
 import com.quantbit.valuecore.TransactionRequest
+import com.quantbit.valuecore.VaultEvent
+import com.quantbit.valuecore.VaultHistory
 import java.io.File
 import java.math.BigInteger
 import java.security.SecureRandom
@@ -60,6 +62,8 @@ class VaultController(
     val state: StateFlow<VaultState> = _state.asStateFlow()
     private val _tx = MutableStateFlow(VaultTx())
     val tx: StateFlow<VaultTx> = _tx.asStateFlow()
+    private val _history = MutableStateFlow<List<VaultEvent>>(emptyList())
+    val history: StateFlow<List<VaultEvent>> = _history.asStateFlow()
 
     fun walletAddress(): String = Secp256k1.address(keyStore.loadOrCreate())
 
@@ -122,6 +126,7 @@ class VaultController(
                 balances = readBalances(rpc, created.safe),
                 seed = seed,
             )
+            loadHistory(rpc, created.safe)
         } catch (_: Exception) {
             _state.value = VaultState.Error
         }
@@ -150,6 +155,7 @@ class VaultController(
                 balances = readBalances(rpc, backup.safe),
                 seed = seed,
             )
+            loadHistory(rpc, backup.safe)
         } catch (_: Exception) {
             _state.value = VaultState.Error
         }
@@ -265,6 +271,7 @@ class VaultController(
 
     fun lock() {
         if (config.rpcUrl.isNotBlank() && config.factory.isNotBlank()) _state.value = VaultState.Locked
+        _history.value = emptyList()
     }
 
     private fun proofFor(unlocked: VaultState.Unlocked): ByteArray {
@@ -324,6 +331,14 @@ class VaultController(
             otpHead = Hex.encode0x(head),
             balances = readBalances(rpc, unlocked.safe),
         )
+        loadHistory(rpc, unlocked.safe)
+    }
+
+    private fun loadHistory(rpc: JsonRpcClient, safe: String) {
+        val fromBlock = config.deployBlock ?: return
+        runCatching {
+            _history.value = VaultHistory.decode(rpc.getLogs(safe, fromBlock, rpc.blockByNumber().number))
+        }
     }
 
     private fun fail(unlocked: VaultState.Unlocked, error: Exception) {

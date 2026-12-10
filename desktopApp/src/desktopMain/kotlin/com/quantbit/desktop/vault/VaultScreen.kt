@@ -49,6 +49,19 @@ import com.quantbit.desktop.generated.resources.vault_created
 import com.quantbit.desktop.generated.resources.vault_error
 import com.quantbit.desktop.generated.resources.vault_eyebrow
 import com.quantbit.desktop.generated.resources.vault_fund
+import com.quantbit.desktop.generated.resources.vault_history
+import com.quantbit.desktop.generated.resources.vault_history_empty
+import com.quantbit.desktop.generated.resources.vault_history_unconfigured
+import com.quantbit.desktop.generated.resources.vault_event_air_funded
+import com.quantbit.desktop.generated.resources.vault_event_air_reclaimed
+import com.quantbit.desktop.generated.resources.vault_event_block
+import com.quantbit.desktop.generated.resources.vault_event_deposit
+import com.quantbit.desktop.generated.resources.vault_event_emergency
+import com.quantbit.desktop.generated.resources.vault_event_receipt_token
+import com.quantbit.desktop.generated.resources.vault_event_recharge
+import com.quantbit.desktop.generated.resources.vault_event_transfer
+import com.quantbit.desktop.generated.resources.vault_event_voucher
+import com.quantbit.desktop.generated.resources.vault_event_withdraw
 import com.quantbit.desktop.generated.resources.vault_intro
 import com.quantbit.desktop.generated.resources.vault_lock
 import com.quantbit.desktop.generated.resources.vault_no_balances
@@ -79,6 +92,9 @@ import com.quantbit.desktop.generated.resources.vault_transfer
 import com.quantbit.desktop.generated.resources.vault_tx
 import com.quantbit.desktop.generated.resources.vault_waiting
 import com.quantbit.desktop.generated.resources.vault_withdraw
+import com.quantbit.valuecore.VaultEvent
+import com.quantbit.valuecore.VaultEventKind
+import java.math.BigDecimal
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -95,6 +111,8 @@ fun VaultScreen(
     onTransfer: (token: String, recipient: String, amount: BigInteger) -> Unit = { _, _, _ -> },
     onWithdraw: (token: String, amount: BigInteger) -> Unit = { _, _ -> },
     onRecharge: (path: String, passphrase: String) -> Unit = { _, _ -> },
+    history: List<VaultEvent> = emptyList(),
+    historyEnabled: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var creating by remember { mutableStateOf(false) }
@@ -303,6 +321,24 @@ fun VaultScreen(
                         }
                     }
                 }
+                SectionLabel(stringResource(Res.string.vault_history), modifier = Modifier.padding(top = 18.dp))
+                when {
+                    !historyEnabled -> Text(
+                        text = stringResource(Res.string.vault_history_unconfigured),
+                        style = PrismTypography.meta,
+                        color = PrismPalette.Ink50,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    history.isEmpty() -> Text(
+                        text = stringResource(Res.string.vault_history_empty),
+                        style = PrismTypography.meta,
+                        color = PrismPalette.Ink50,
+                        modifier = Modifier.padding(top = 6.dp),
+                    )
+                    else -> history.takeLast(10).reversed().forEach { event ->
+                        VaultEventRow(event, tokens)
+                    }
+                }
                 if (state.proofsRemaining == 0) {
                     VaultRecharge(onRecharge = onRecharge)
                 } else {
@@ -461,6 +497,44 @@ private fun VaultActions(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun VaultEventRow(event: VaultEvent, tokens: List<VaultToken>) {
+    val label = stringResource(
+        when (event.kind) {
+            VaultEventKind.DEPOSIT -> Res.string.vault_event_deposit
+            VaultEventKind.WITHDRAW -> Res.string.vault_event_withdraw
+            VaultEventKind.TRANSFER -> Res.string.vault_event_transfer
+            VaultEventKind.RECHARGE -> Res.string.vault_event_recharge
+            VaultEventKind.RECEIPT_TOKEN -> Res.string.vault_event_receipt_token
+            VaultEventKind.AIR_FUNDED -> Res.string.vault_event_air_funded
+            VaultEventKind.AIR_RECLAIMED -> Res.string.vault_event_air_reclaimed
+            VaultEventKind.EMERGENCY_EXIT -> Res.string.vault_event_emergency
+            VaultEventKind.VOUCHER_CLAIMED -> Res.string.vault_event_voucher
+        },
+    )
+    val token = tokens.find { it.address.equals(event.token, ignoreCase = true) }
+    val amount = event.amount?.let { value ->
+        val decimals = token?.decimals ?: 0
+        BigDecimal(value).movePointLeft(decimals).stripTrailingZeros().toPlainString() +
+            (token?.symbol?.let { " $it" }.orEmpty())
+    }
+    Column(modifier = Modifier.padding(top = 10.dp)) {
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Text(label, style = PrismTypography.meta, color = PrismPalette.Ink62)
+            amount?.let {
+                Text(it, style = PrismTypography.meta, color = PrismPalette.Ink100, modifier = Modifier.padding(start = 12.dp))
+            }
+        }
+        Text(
+            text = stringResource(Res.string.vault_event_block, event.blockNumber.toString()) +
+                " · " + event.transactionHash.take(10) + "…",
+            style = PrismTypography.meta,
+            color = PrismPalette.Ink50,
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
 }
 

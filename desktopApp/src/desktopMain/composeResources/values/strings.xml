@@ -169,4 +169,17 @@
     <string name="vault_recharge_title">RECHARGE PROOF CHAIN</string>
     <string name="vault_recharge_hint">A fresh 32-byte seed is generated and written to this file. Confirm it in the next step.</string>
     <string name="vault_recharge_button">Recharge</string>
+    <string name="vault_history">HISTORY</string>
+    <string name="vault_history_empty">No Safe events since the deploy block.</string>
+    <string name="vault_history_unconfigured">Set quantbit.vault.deployBlock to load history.</string>
+    <string name="vault_event_deposit">Deposit</string>
+    <string name="vault_event_withdraw">Withdraw</string>
+    <string name="vault_event_transfer">Transfer</string>
+    <string name="vault_event_recharge">Recharge</string>
+    <string name="vault_event_receipt_token">Receipt token</string>
+    <string name="vault_event_air_funded">Air budget funded</string>
+    <string name="vault_event_air_reclaimed">Air budget reclaimed</string>
+    <string name="vault_event_emergency">Emergency exit</string>
+    <string name="vault_event_voucher">Voucher claimed</string>
+    <string name="vault_event_block">BLOCK %1$s</string>
 </resources>
