@@ -38,6 +38,7 @@ class DesktopRelayClient(
     private val clock: () -> Long = System::currentTimeMillis,
     private val timeoutMillis: Long = 5_000,
     private val filters: List<NostrFilter>? = null,
+    private val allowRemote: Boolean = false,
 ) : Closeable {
     private val subscriptionFilters = filters ?: listOf(NostrFilter.geohashMessages(channel))
     private val client = OkHttpClient()
@@ -50,7 +51,7 @@ class DesktopRelayClient(
     val connected: StateFlow<Boolean> = _connected.asStateFlow()
 
     init {
-        requireLoopbackEndpoint(endpoint)
+        requireRelayEndpoint(endpoint, allowRemote)
         if (filters == null) require(channel == "s") { "Only the synthetic fixture channel is supported" }
         require(subscriptionFilters.isNotEmpty()) { "A relay subscription is required" }
     }
@@ -189,10 +190,14 @@ enum class RelayFailure {
 
 class RelayException(val failure: RelayFailure) : Exception(failure.name)
 
-private fun requireLoopbackEndpoint(endpoint: String) {
+private fun requireRelayEndpoint(endpoint: String, allowRemote: Boolean) {
     val uri = runCatching { URI(endpoint) }.getOrNull()
-    require(
-        uri != null && uri.scheme == "ws" && uri.host in setOf("127.0.0.1", "localhost", "::1") &&
-            uri.port > 0 && uri.userInfo == null && uri.query == null && uri.fragment == null,
-    ) { "The pilot only supports a local WebSocket relay" }
+    require(uri != null && uri.userInfo == null && uri.query == null && uri.fragment == null) {
+        "The relay endpoint must not carry credentials, a query or a fragment"
+    }
+    val loopback = uri.scheme == "ws" && uri.host in setOf("127.0.0.1", "localhost", "::1") && uri.port > 0
+    val secure = uri.scheme == "wss" && !uri.host.isNullOrBlank() && uri.port in 0..65535
+    require(if (allowRemote) loopback || secure else loopback) {
+        if (allowRemote) "The relay endpoint must be ws://loopback or wss://" else "The pilot only supports a local WebSocket relay"
+    }
 }

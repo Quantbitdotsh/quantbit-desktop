@@ -59,6 +59,21 @@ class SigningTest {
         )
     }
 
+    @Test
+    fun decodesTheSignedTransactionFields() {
+        val raw = Hex.decode(
+            "0x02f87082b62607843b9aca008477359400825208943c44cdddb6a900fa2b585dd299e03d12fa4293bc84075bcd1580c001a0805c3f40dce7c4e4013f4f8b099ea0425c8820e3a5d2712570c587eb6f9bd26ba013fbbbc409fe1c8fdc38d41dbcfcc2e18a6f69a923f8172331436d220b6b1e81",
+        )
+
+        val decoded = Eip1559.decode(raw)
+
+        assertEquals(46630L, decoded.chainId)
+        assertEquals(BigInteger.valueOf(7), decoded.nonce)
+        assertEquals("0x3c44cdddb6a900fa2b585dd299e03d12fa4293bc", decoded.to)
+        assertEquals(BigInteger.valueOf(123_456_789), decoded.value)
+        assertEquals(0, decoded.data.size)
+    }
+
     private fun resource(path: String): String =
         checkNotNull(javaClass.getResourceAsStream(path)) { "missing vector $path" }
             .bufferedReader()
