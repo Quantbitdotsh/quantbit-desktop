@@ -157,6 +157,7 @@ fun LiveDesktopApp(
     val vaultConfig = remember { VaultConfig.fromSystemProperties() }
     val vaultController = remember { VaultController(vaultConfig) }
     val vaultState by vaultController.state.collectAsState()
+    val vaultAddress = remember { runCatching { vaultController.walletAddress() }.getOrNull() }
     var mode by remember { mutableStateOf(initialMode) }
     DisposableEffect(conversation, controller) {
         onDispose {
@@ -190,6 +191,13 @@ fun LiveDesktopApp(
                     scope.launch(Dispatchers.IO) { vaultController.unlock(path, passphrase) }
                 },
                 onLock = vaultController::lock,
+                walletAddress = vaultAddress,
+                onCreate = { path, passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.createSafe(path, passphrase) }
+                },
+                onConfirm = { passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.confirmBackup(passphrase) }
+                },
                 modifier = Modifier.fillMaxSize(),
             )
         },

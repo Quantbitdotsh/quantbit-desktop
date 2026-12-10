@@ -8,6 +8,7 @@ data class VaultToken(
 
 data class VaultConfig(
     val rpcUrl: String,
+    val factory: String = "",
     val tokens: List<VaultToken> = emptyList(),
     val chainId: Long = 46630,
 ) {
@@ -15,6 +16,9 @@ data class VaultConfig(
         fun fromSystemProperties(): VaultConfig {
             val rpc = System.getProperty("quantbit.vault.rpc")
                 ?: System.getenv("QUANTBIT_VAULT_RPC")
+                ?: ""
+            val factory = System.getProperty("quantbit.vault.factory")
+                ?: System.getenv("QUANTBIT_VAULT_FACTORY")
                 ?: ""
             val rawTokens = System.getProperty("quantbit.vault.tokens")
                 ?: System.getenv("QUANTBIT_VAULT_TOKENS")
@@ -25,7 +29,7 @@ data class VaultConfig(
                 val decimals = parts[2].toIntOrNull() ?: return@mapNotNull null
                 VaultToken(parts[0], parts[1], decimals)
             }
-            return VaultConfig(rpcUrl = rpc, tokens = tokens)
+            return VaultConfig(rpcUrl = rpc, factory = factory, tokens = tokens)
         }
     }
 }

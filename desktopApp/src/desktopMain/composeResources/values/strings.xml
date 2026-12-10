@@ -138,4 +138,18 @@
     <string name="vault_no_balances">No receipt token configured.</string>
     <string name="vault_read_only">Read-only. Create, deposit, transfer and withdraw arrive in the next slice.</string>
     <string name="vault_lock">Lock vault</string>
+    <string name="vault_create">Create a new Safe</string>
+    <string name="vault_create_title">Create a Quantbit Safe</string>
+    <string name="vault_create_warning">A fresh wallet key is generated and sealed with DPAPI. Fund the wallet address with testnet ETH before creating. The new seed must be backed up in this session.</string>
+    <string name="vault_fund">Fund this address with testnet ETH before creating.</string>
+    <string name="vault_create_button">Create Safe</string>
+    <string name="vault_created">SAFE CREATED</string>
+    <string name="vault_wallet">WALLET ADDRESS</string>
+    <string name="vault_backup_saved">BACKUP WRITTEN TO</string>
+    <string name="vault_confirm">RE-ENTER THE PASSPHRASE TO CONFIRM THE BACKUP</string>
+    <string name="vault_confirm_passphrase">Confirm passphrase</string>
+    <string name="vault_confirm_button">Confirm backup</string>
+    <string name="vault_cancel">Cancel</string>
+    <string name="vault_passphrase_short">Use at least 12 characters.</string>
+    <string name="vault_passphrase_mismatch">The passphrases do not match.</string>
 </resources>

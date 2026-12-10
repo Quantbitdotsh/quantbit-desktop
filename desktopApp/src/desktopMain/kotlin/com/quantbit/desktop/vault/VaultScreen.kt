@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quantbit.desktop.PrismButton
@@ -32,21 +33,35 @@ import com.quantbit.desktop.SpectrumMark
 import com.quantbit.desktop.generated.resources.Res
 import com.quantbit.desktop.generated.resources.vault_backup_hint
 import com.quantbit.desktop.generated.resources.vault_backup_path
+import com.quantbit.desktop.generated.resources.vault_backup_saved
 import com.quantbit.desktop.generated.resources.vault_balances
+import com.quantbit.desktop.generated.resources.vault_cancel
 import com.quantbit.desktop.generated.resources.vault_choose_another
+import com.quantbit.desktop.generated.resources.vault_confirm
+import com.quantbit.desktop.generated.resources.vault_confirm_button
+import com.quantbit.desktop.generated.resources.vault_confirm_passphrase
+import com.quantbit.desktop.generated.resources.vault_create
+import com.quantbit.desktop.generated.resources.vault_create_button
+import com.quantbit.desktop.generated.resources.vault_create_title
+import com.quantbit.desktop.generated.resources.vault_create_warning
+import com.quantbit.desktop.generated.resources.vault_created
 import com.quantbit.desktop.generated.resources.vault_error
 import com.quantbit.desktop.generated.resources.vault_eyebrow
+import com.quantbit.desktop.generated.resources.vault_fund
 import com.quantbit.desktop.generated.resources.vault_intro
 import com.quantbit.desktop.generated.resources.vault_lock
 import com.quantbit.desktop.generated.resources.vault_no_balances
 import com.quantbit.desktop.generated.resources.vault_no_config
 import com.quantbit.desktop.generated.resources.vault_owner
 import com.quantbit.desktop.generated.resources.vault_passphrase
+import com.quantbit.desktop.generated.resources.vault_passphrase_mismatch
+import com.quantbit.desktop.generated.resources.vault_passphrase_short
 import com.quantbit.desktop.generated.resources.vault_proofs
 import com.quantbit.desktop.generated.resources.vault_read_only
 import com.quantbit.desktop.generated.resources.vault_safe
 import com.quantbit.desktop.generated.resources.vault_title
 import com.quantbit.desktop.generated.resources.vault_unlock
+import com.quantbit.desktop.generated.resources.vault_wallet
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -54,20 +69,27 @@ fun VaultScreen(
     state: VaultState,
     onUnlock: (path: String, passphrase: String) -> Unit,
     onLock: () -> Unit,
+    walletAddress: String? = null,
+    onCreate: (path: String, passphrase: String) -> Unit = { _, _ -> },
+    onConfirm: (passphrase: String) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
-    var path by remember { mutableStateOf("") }
-    var passphrase by remember { mutableStateOf("") }
+    var creating by remember { mutableStateOf(false) }
+    var unlockPath by remember { mutableStateOf("") }
+    var unlockPassphrase by remember { mutableStateOf("") }
+    var createPath by remember { mutableStateOf("") }
+    var createPassphrase by remember { mutableStateOf("") }
+    var createConfirm by remember { mutableStateOf("") }
+    var reentry by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+    val shortError = stringResource(Res.string.vault_passphrase_short)
+    val mismatchError = stringResource(Res.string.vault_passphrase_mismatch)
+    val genericError = stringResource(Res.string.vault_error)
 
-    Column(
-        modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-    ) {
+    Column(modifier = modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp)) {
         Row {
             SpectrumMark(PrismPalette.Handshake)
-            SectionLabel(
-                text = stringResource(Res.string.vault_eyebrow),
-                modifier = Modifier.padding(start = 10.dp),
-            )
+            SectionLabel(stringResource(Res.string.vault_eyebrow), modifier = Modifier.padding(start = 10.dp))
         }
         Text(
             text = stringResource(Res.string.vault_title),
@@ -90,36 +112,106 @@ fun VaultScreen(
                 color = PrismPalette.Ink50,
             )
 
-            VaultState.Locked -> Column {
-                OutlinedTextField(
-                    value = path,
-                    onValueChange = { path = it },
-                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = "Backup file path" },
-                    label = { Text(stringResource(Res.string.vault_backup_path), style = PrismTypography.meta) },
-                    placeholder = { Text(stringResource(Res.string.vault_backup_hint), style = PrismTypography.meta) },
-                    singleLine = true,
-                    textStyle = PrismTypography.meta,
-                    shape = RoundedCornerShape(PrismShape.Corner),
-                    colors = vaultFieldColors(),
-                )
-                OutlinedTextField(
-                    value = passphrase,
-                    onValueChange = { passphrase = it },
-                    modifier = Modifier.fillMaxWidth().padding(top = 12.dp)
-                        .semantics { contentDescription = "Backup passphrase" },
-                    label = { Text(stringResource(Res.string.vault_passphrase), style = PrismTypography.meta) },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    textStyle = PrismTypography.meta,
-                    shape = RoundedCornerShape(PrismShape.Corner),
-                    colors = vaultFieldColors(),
-                )
-                PrismButton(
-                    label = stringResource(Res.string.vault_unlock),
-                    onClick = { onUnlock(path, passphrase) },
-                    enabled = path.isNotBlank() && passphrase.isNotBlank(),
-                    modifier = Modifier.padding(top = 16.dp),
-                )
+            VaultState.Locked -> if (creating) {
+                Column {
+                    SectionLabel(stringResource(Res.string.vault_create_title))
+                    if (walletAddress != null) {
+                        SectionLabel(stringResource(Res.string.vault_wallet), modifier = Modifier.padding(top = 18.dp))
+                        Text(walletAddress, style = PrismTypography.body, color = PrismPalette.Ink100, modifier = Modifier.padding(top = 6.dp))
+                        Text(
+                            text = stringResource(Res.string.vault_fund),
+                            style = PrismTypography.meta,
+                            color = PrismPalette.Ink50,
+                            modifier = Modifier.padding(top = 6.dp),
+                        )
+                    }
+                    VaultField(
+                        value = createPath,
+                        onValueChange = { createPath = it },
+                        label = stringResource(Res.string.vault_backup_path),
+                        description = "Create backup path",
+                        hint = stringResource(Res.string.vault_backup_hint),
+                        modifier = Modifier.padding(top = 14.dp),
+                    )
+                    VaultField(
+                        value = createPassphrase,
+                        onValueChange = { createPassphrase = it },
+                        label = stringResource(Res.string.vault_passphrase),
+                        description = "Create passphrase",
+                        password = true,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    VaultField(
+                        value = createConfirm,
+                        onValueChange = { createConfirm = it },
+                        label = stringResource(Res.string.vault_confirm_passphrase),
+                        description = "Confirm create passphrase",
+                        password = true,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    Text(
+                        text = stringResource(Res.string.vault_create_warning),
+                        style = PrismTypography.meta,
+                        color = PrismPalette.Ink50,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    localError?.let {
+                        Text(it, style = PrismTypography.meta, color = PrismPalette.Frame, modifier = Modifier.padding(top = 8.dp))
+                    }
+                    Row(modifier = Modifier.padding(top = 16.dp)) {
+                        PrismButton(
+                            label = stringResource(Res.string.vault_create_button),
+                            onClick = {
+                                val validation = when {
+                                    createPassphrase.length < 12 -> shortError
+                                    createPassphrase != createConfirm -> mismatchError
+                                    createPath.isBlank() -> genericError
+                                    else -> null
+                                }
+                                localError = validation
+                                if (validation == null) onCreate(createPath, createPassphrase)
+                            },
+                            enabled = createPath.isNotBlank() && createPassphrase.isNotBlank() && createConfirm.isNotBlank(),
+                        )
+                        PrismButton(
+                            label = stringResource(Res.string.vault_cancel),
+                            onClick = {
+                                creating = false
+                                localError = null
+                            },
+                            modifier = Modifier.padding(start = 12.dp),
+                        )
+                    }
+                }
+            } else {
+                Column {
+                    VaultField(
+                        value = unlockPath,
+                        onValueChange = { unlockPath = it },
+                        label = stringResource(Res.string.vault_backup_path),
+                        description = "Backup file path",
+                        hint = stringResource(Res.string.vault_backup_hint),
+                    )
+                    VaultField(
+                        value = unlockPassphrase,
+                        onValueChange = { unlockPassphrase = it },
+                        label = stringResource(Res.string.vault_passphrase),
+                        description = "Backup passphrase",
+                        password = true,
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                    PrismButton(
+                        label = stringResource(Res.string.vault_unlock),
+                        onClick = { onUnlock(unlockPath, unlockPassphrase) },
+                        enabled = unlockPath.isNotBlank() && unlockPassphrase.isNotBlank(),
+                        modifier = Modifier.padding(top = 16.dp),
+                    )
+                    PrismButton(
+                        label = stringResource(Res.string.vault_create),
+                        onClick = { creating = true },
+                        modifier = Modifier.padding(top = 12.dp),
+                    )
+                }
             }
 
             VaultState.Error -> Column {
@@ -131,21 +223,35 @@ fun VaultScreen(
                 )
             }
 
+            is VaultState.Created -> Column {
+                SectionLabel(stringResource(Res.string.vault_created))
+                Text(state.safe, style = PrismTypography.body, color = PrismPalette.Ink100, modifier = Modifier.padding(top = 6.dp))
+                SectionLabel(stringResource(Res.string.vault_owner), modifier = Modifier.padding(top = 18.dp))
+                Text(state.owner, style = PrismTypography.meta, color = PrismPalette.Ink62, modifier = Modifier.padding(top = 6.dp))
+                SectionLabel(stringResource(Res.string.vault_backup_saved), modifier = Modifier.padding(top = 18.dp))
+                Text(state.backupPath, style = PrismTypography.meta, color = PrismPalette.Ink62, modifier = Modifier.padding(top = 6.dp))
+                SectionLabel(stringResource(Res.string.vault_confirm), modifier = Modifier.padding(top = 20.dp))
+                VaultField(
+                    value = reentry,
+                    onValueChange = { reentry = it },
+                    label = stringResource(Res.string.vault_passphrase),
+                    description = "Confirm backup passphrase",
+                    password = true,
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+                PrismButton(
+                    label = stringResource(Res.string.vault_confirm_button),
+                    onClick = { onConfirm(reentry) },
+                    enabled = reentry.isNotBlank(),
+                    modifier = Modifier.padding(top = 16.dp),
+                )
+            }
+
             is VaultState.Unlocked -> Column {
                 SectionLabel(stringResource(Res.string.vault_safe))
-                Text(
-                    text = state.safe,
-                    style = PrismTypography.body,
-                    color = PrismPalette.Ink100,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                Text(state.safe, style = PrismTypography.body, color = PrismPalette.Ink100, modifier = Modifier.padding(top = 6.dp))
                 SectionLabel(stringResource(Res.string.vault_owner), modifier = Modifier.padding(top = 18.dp))
-                Text(
-                    text = state.owner,
-                    style = PrismTypography.meta,
-                    color = PrismPalette.Ink62,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
+                Text(state.owner, style = PrismTypography.meta, color = PrismPalette.Ink62, modifier = Modifier.padding(top = 6.dp))
                 SectionLabel(stringResource(Res.string.vault_proofs), modifier = Modifier.padding(top = 18.dp))
                 Text(
                     text = state.proofsRemaining.toString(),
@@ -188,6 +294,30 @@ fun VaultScreen(
             }
         }
     }
+}
+
+@Composable
+private fun VaultField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    description: String,
+    modifier: Modifier = Modifier,
+    password: Boolean = false,
+    hint: String? = null,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier.fillMaxWidth().semantics { contentDescription = description },
+        label = { Text(label, style = PrismTypography.meta) },
+        placeholder = hint?.let { hintText -> { Text(hintText, style = PrismTypography.meta) } },
+        singleLine = true,
+        visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
+        textStyle = PrismTypography.meta,
+        shape = RoundedCornerShape(PrismShape.Corner),
+        colors = vaultFieldColors(),
+    )
 }
 
 @Composable

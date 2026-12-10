@@ -83,4 +83,53 @@ class VaultScreenTest {
         rule.onNodeWithContentDescription("Choose another backup").performClick()
         assertTrue(locked)
     }
+    @Test
+    fun `create form validates the passphrase and calls create`() {
+        var createdPath = ""
+        var createdPassphrase = ""
+        rule.setContent {
+            VaultScreen(
+                state = VaultState.Locked,
+                onUnlock = { _, _ -> },
+                onLock = {},
+                walletAddress = "0x3333333333333333333333333333333333333333",
+                onCreate = { path, passphrase ->
+                    createdPath = path
+                    createdPassphrase = passphrase
+                },
+            )
+        }
+
+        rule.onNodeWithContentDescription("Create a new Safe").performClick()
+        rule.onNodeWithContentDescription("Create backup path").performTextInput("/tmp/safe.qbsafe.json")
+        rule.onNodeWithContentDescription("Create passphrase").performTextInput("test passphrase")
+        rule.onNodeWithContentDescription("Confirm create passphrase").performTextInput("test passphrase")
+        rule.onNodeWithContentDescription("Create Safe").performClick()
+
+        assertEquals("/tmp/safe.qbsafe.json", createdPath)
+        assertEquals("test passphrase", createdPassphrase)
+    }
+
+    @Test
+    fun `created state requires backup re-entry`() {
+        var confirmed = ""
+        rule.setContent {
+            VaultScreen(
+                state = VaultState.Created(
+                    safe = "0x1111111111111111111111111111111111111111",
+                    owner = "0x2222222222222222222222222222222222222222",
+                    backupPath = "/tmp/safe.qbsafe.json",
+                    seed = ByteArray(0),
+                ),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                onConfirm = { confirmed = it },
+            )
+        }
+
+        rule.onNodeWithText("/tmp/safe.qbsafe.json").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Confirm backup passphrase").performTextInput("test passphrase")
+        rule.onNodeWithContentDescription("Confirm backup").performClick()
+        assertEquals("test passphrase", confirmed)
+    }
 }
