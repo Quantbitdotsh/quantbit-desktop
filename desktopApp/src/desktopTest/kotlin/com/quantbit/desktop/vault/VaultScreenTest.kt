@@ -111,8 +111,7 @@ class VaultScreenTest {
     }
 
     @Test
-    fun `created state requires backup re-entry`() {
-        var confirmed = ""
+    fun `created state requires backup re-entry`() {        var confirmed = ""
         rule.setContent {
             VaultScreen(
                 state = VaultState.Created(
@@ -132,4 +131,89 @@ class VaultScreenTest {
         rule.onNodeWithContentDescription("Confirm backup").performClick()
         assertEquals("test passphrase", confirmed)
     }
+
+    @Test
+    fun `deposit scales the amount by token decimals`() {
+        var depositedToken = ""
+        var depositedAmount: BigInteger? = null
+        rule.setContent {
+            VaultScreen(
+                state = unlockedState(proofsRemaining = 42),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                tokens = listOf(VaultToken("0x4444444444444444444444444444444444444444", "USDC", 6)),
+                onDeposit = { token, amount ->
+                    depositedToken = token
+                    depositedAmount = amount
+                },
+            )
+        }
+
+        rule.onNodeWithContentDescription("Amount").performTextInput("1.5")
+        rule.onNodeWithText("Sign & send").performClick()
+
+        assertEquals("0x4444444444444444444444444444444444444444", depositedToken)
+        assertEquals(BigInteger.valueOf(1_500_000), depositedAmount)
+    }
+
+    @Test
+    fun `transfer collects recipient and scaled amount`() {
+        var recipient = ""
+        var transferredAmount: BigInteger? = null
+        rule.setContent {
+            VaultScreen(
+                state = unlockedState(proofsRemaining = 42),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                tokens = listOf(VaultToken("0x4444444444444444444444444444444444444444", "USDC", 6)),
+                onTransfer = { _, to, amount ->
+                    recipient = to
+                    transferredAmount = amount
+                },
+            )
+        }
+
+        rule.onNodeWithText("Transfer").performClick()
+        rule.onNodeWithContentDescription("Recipient").performTextInput("0x5555555555555555555555555555555555555555")
+        rule.onNodeWithContentDescription("Amount").performTextInput("0.25")
+        rule.onNodeWithText("Sign & send").performClick()
+
+        assertEquals("0x5555555555555555555555555555555555555555", recipient)
+        assertEquals(BigInteger.valueOf(250_000), transferredAmount)
+    }
+
+    @Test
+    fun `exhausted chain offers recharge instead of actions`() {
+        var rechargePath = ""
+        var rechargePassphrase = ""
+        rule.setContent {
+            VaultScreen(
+                state = unlockedState(proofsRemaining = 0),
+                onUnlock = { _, _ -> },
+                onLock = {},
+                onRecharge = { path, passphrase ->
+                    rechargePath = path
+                    rechargePassphrase = passphrase
+                },
+            )
+        }
+
+        rule.onNodeWithText("RECHARGE PROOF CHAIN").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Recharge backup path").performTextInput("/tmp/next.qbsafe.json")
+        rule.onNodeWithContentDescription("Recharge passphrase").performTextInput("test passphrase")
+        rule.onNodeWithContentDescription("Confirm recharge passphrase").performTextInput("test passphrase")
+        rule.onNodeWithText("Recharge").performClick()
+
+        assertEquals("/tmp/next.qbsafe.json", rechargePath)
+        assertEquals("test passphrase", rechargePassphrase)
+    }
+
+    private fun unlockedState(proofsRemaining: Int) = VaultState.Unlocked(
+        safe = "0x1111111111111111111111111111111111111111",
+        owner = "0x2222222222222222222222222222222222222222",
+        proofsRemaining = proofsRemaining,
+        otpHead = "0x03",
+        balances = emptyList(),
+        seed = ByteArray(0),
+    )
 }

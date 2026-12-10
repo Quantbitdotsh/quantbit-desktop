@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import java.math.BigInteger
 import com.quantbit.desktop.PrismButton
 import com.quantbit.desktop.PrismPalette
 import com.quantbit.desktop.PrismShape
@@ -57,11 +58,27 @@ import com.quantbit.desktop.generated.resources.vault_passphrase
 import com.quantbit.desktop.generated.resources.vault_passphrase_mismatch
 import com.quantbit.desktop.generated.resources.vault_passphrase_short
 import com.quantbit.desktop.generated.resources.vault_proofs
-import com.quantbit.desktop.generated.resources.vault_read_only
+import com.quantbit.desktop.generated.resources.vault_recharge_button
+import com.quantbit.desktop.generated.resources.vault_recharge_hint
+import com.quantbit.desktop.generated.resources.vault_recharge_needed
+import com.quantbit.desktop.generated.resources.vault_recharge_title
 import com.quantbit.desktop.generated.resources.vault_safe
+import com.quantbit.desktop.generated.resources.vault_submit
+import com.quantbit.desktop.generated.resources.vault_testnet
 import com.quantbit.desktop.generated.resources.vault_title
 import com.quantbit.desktop.generated.resources.vault_unlock
 import com.quantbit.desktop.generated.resources.vault_wallet
+import com.quantbit.desktop.generated.resources.vault_actions
+import com.quantbit.desktop.generated.resources.vault_amount
+import com.quantbit.desktop.generated.resources.vault_deposit
+import com.quantbit.desktop.generated.resources.vault_invalid_amount
+import com.quantbit.desktop.generated.resources.vault_invalid_recipient
+import com.quantbit.desktop.generated.resources.vault_no_tokens
+import com.quantbit.desktop.generated.resources.vault_recipient
+import com.quantbit.desktop.generated.resources.vault_transfer
+import com.quantbit.desktop.generated.resources.vault_tx
+import com.quantbit.desktop.generated.resources.vault_waiting
+import com.quantbit.desktop.generated.resources.vault_withdraw
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -72,6 +89,12 @@ fun VaultScreen(
     walletAddress: String? = null,
     onCreate: (path: String, passphrase: String) -> Unit = { _, _ -> },
     onConfirm: (passphrase: String) -> Unit = {},
+    tokens: List<VaultToken> = emptyList(),
+    tx: VaultTx = VaultTx(),
+    onDeposit: (token: String, amount: BigInteger) -> Unit = { _, _ -> },
+    onTransfer: (token: String, recipient: String, amount: BigInteger) -> Unit = { _, _, _ -> },
+    onWithdraw: (token: String, amount: BigInteger) -> Unit = { _, _ -> },
+    onRecharge: (path: String, passphrase: String) -> Unit = { _, _ -> },
     modifier: Modifier = Modifier,
 ) {
     var creating by remember { mutableStateOf(false) }
@@ -280,8 +303,19 @@ fun VaultScreen(
                         }
                     }
                 }
+                if (state.proofsRemaining == 0) {
+                    VaultRecharge(onRecharge = onRecharge)
+                } else {
+                    VaultActions(
+                        tokens = tokens,
+                        tx = tx,
+                        onDeposit = onDeposit,
+                        onTransfer = onTransfer,
+                        onWithdraw = onWithdraw,
+                    )
+                }
                 Text(
-                    text = stringResource(Res.string.vault_read_only),
+                    text = stringResource(Res.string.vault_testnet),
                     style = PrismTypography.meta,
                     color = PrismPalette.Ink50,
                     modifier = Modifier.padding(top = 20.dp),
@@ -293,6 +327,203 @@ fun VaultScreen(
                 )
             }
         }
+    }
+}
+
+private enum class VaultAction { DEPOSIT, TRANSFER, WITHDRAW }
+
+@Composable
+private fun VaultActions(
+    tokens: List<VaultToken>,
+    tx: VaultTx,
+    onDeposit: (String, BigInteger) -> Unit,
+    onTransfer: (String, String, BigInteger) -> Unit,
+    onWithdraw: (String, BigInteger) -> Unit,
+) {
+    var action by remember { mutableStateOf(VaultAction.DEPOSIT) }
+    var tokenAddress by remember { mutableStateOf(tokens.firstOrNull()?.address.orEmpty()) }
+    var amount by remember { mutableStateOf("") }
+    var recipient by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+    val token = tokens.find { it.address == tokenAddress }
+    val invalidAmount = stringResource(Res.string.vault_invalid_amount)
+    val invalidRecipient = stringResource(Res.string.vault_invalid_recipient)
+
+    Column(modifier = Modifier.padding(top = 22.dp)) {
+        SectionLabel(stringResource(Res.string.vault_actions))
+        Row(modifier = Modifier.padding(top = 10.dp)) {
+            PrismButton(
+                label = stringResource(Res.string.vault_deposit),
+                onClick = { action = VaultAction.DEPOSIT; localError = null },
+            )
+            PrismButton(
+                label = stringResource(Res.string.vault_transfer),
+                onClick = { action = VaultAction.TRANSFER; localError = null },
+                modifier = Modifier.padding(start = 8.dp),
+            )
+            PrismButton(
+                label = stringResource(Res.string.vault_withdraw),
+                onClick = { action = VaultAction.WITHDRAW; localError = null },
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+
+        if (tokens.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.vault_no_tokens),
+                style = PrismTypography.meta,
+                color = PrismPalette.Ink50,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        } else {
+            if (tokens.size > 1) {
+                Row(modifier = Modifier.padding(top = 10.dp)) {
+                    tokens.forEachIndexed { index, item ->
+                        PrismButton(
+                            label = item.symbol,
+                            onClick = { tokenAddress = item.address },
+                            modifier = if (index == 0) Modifier else Modifier.padding(start = 8.dp),
+                        )
+                    }
+                }
+            }
+            VaultField(
+                value = amount,
+                onValueChange = { amount = it },
+                label = stringResource(Res.string.vault_amount),
+                description = "Amount",
+                modifier = Modifier.padding(top = 10.dp),
+            )
+            if (action == VaultAction.TRANSFER) {
+                VaultField(
+                    value = recipient,
+                    onValueChange = { recipient = it },
+                    label = stringResource(Res.string.vault_recipient),
+                    description = "Recipient",
+                    modifier = Modifier.padding(top = 10.dp),
+                )
+            }
+            localError?.let {
+                Text(it, style = PrismTypography.meta, color = PrismPalette.Frame, modifier = Modifier.padding(top = 8.dp))
+            }
+            PrismButton(
+                label = stringResource(Res.string.vault_submit),
+                onClick = {
+                    val selected = token
+                    val value = amount.toBigDecimalOrNull()?.movePointRight(selected?.decimals ?: 0)?.toBigInteger()
+                    localError = when {
+                        selected == null || value == null || value <= BigInteger.ZERO -> invalidAmount
+                        action == VaultAction.TRANSFER && !recipient.matches(Regex("^0x[0-9a-fA-F]{40}$")) -> invalidRecipient
+                        else -> null
+                    }
+                    if (localError == null && selected != null && value != null) {
+                        when (action) {
+                            VaultAction.DEPOSIT -> onDeposit(selected.address, value)
+                            VaultAction.TRANSFER -> onTransfer(selected.address, recipient, value)
+                            VaultAction.WITHDRAW -> onWithdraw(selected.address, value)
+                        }
+                    }
+                },
+                enabled = token != null && amount.isNotBlank(),
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+
+        if (tx.phase != VaultPhase.IDLE) {
+            Text(
+                text = stringResource(Res.string.vault_tx, tx.phase.name),
+                style = PrismTypography.meta,
+                color = if (tx.phase == VaultPhase.ERROR) PrismPalette.Frame else PrismPalette.Ink62,
+                modifier = Modifier.padding(top = 14.dp),
+            )
+            tx.hash?.let {
+                Text(
+                    text = "${it.take(10)}…${it.takeLast(8)}",
+                    style = PrismTypography.meta,
+                    color = PrismPalette.Ink50,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            tx.error?.let {
+                Text(
+                    text = it,
+                    style = PrismTypography.meta,
+                    color = PrismPalette.Frame,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+            tx.waitingSeconds?.let {
+                Text(
+                    text = stringResource(Res.string.vault_waiting, it),
+                    style = PrismTypography.meta,
+                    color = PrismPalette.Ink50,
+                    modifier = Modifier.padding(top = 4.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun VaultRecharge(onRecharge: (path: String, passphrase: String) -> Unit) {
+    var path by remember { mutableStateOf("") }
+    var passphrase by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var localError by remember { mutableStateOf<String?>(null) }
+    val shortError = stringResource(Res.string.vault_passphrase_short)
+    val mismatchError = stringResource(Res.string.vault_passphrase_mismatch)
+    val pathError = stringResource(Res.string.vault_error)
+
+    Column(modifier = Modifier.padding(top = 22.dp)) {
+        SectionLabel(stringResource(Res.string.vault_recharge_title))
+        Text(
+            text = stringResource(Res.string.vault_recharge_needed),
+            style = PrismTypography.meta,
+            color = PrismPalette.Ink50,
+            modifier = Modifier.padding(top = 8.dp),
+        )
+        VaultField(
+            value = path,
+            onValueChange = { path = it },
+            label = stringResource(Res.string.vault_backup_path),
+            description = "Recharge backup path",
+            hint = stringResource(Res.string.vault_recharge_hint),
+            modifier = Modifier.padding(top = 14.dp),
+        )
+        VaultField(
+            value = passphrase,
+            onValueChange = { passphrase = it },
+            label = stringResource(Res.string.vault_passphrase),
+            description = "Recharge passphrase",
+            password = true,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        VaultField(
+            value = confirm,
+            onValueChange = { confirm = it },
+            label = stringResource(Res.string.vault_confirm_passphrase),
+            description = "Confirm recharge passphrase",
+            password = true,
+            modifier = Modifier.padding(top = 12.dp),
+        )
+        localError?.let {
+            Text(it, style = PrismTypography.meta, color = PrismPalette.Frame, modifier = Modifier.padding(top = 8.dp))
+        }
+        PrismButton(
+            label = stringResource(Res.string.vault_recharge_button),
+            onClick = {
+                val validation = when {
+                    passphrase.length < 12 -> shortError
+                    passphrase != confirm -> mismatchError
+                    path.isBlank() -> pathError
+                    else -> null
+                }
+                localError = validation
+                if (validation == null) onRecharge(path, passphrase)
+            },
+            enabled = path.isNotBlank() && passphrase.isNotBlank() && confirm.isNotBlank(),
+            modifier = Modifier.padding(top = 12.dp),
+        )
     }
 }
 

@@ -157,6 +157,7 @@ fun LiveDesktopApp(
     val vaultConfig = remember { VaultConfig.fromSystemProperties() }
     val vaultController = remember { VaultController(vaultConfig) }
     val vaultState by vaultController.state.collectAsState()
+    val vaultTx by vaultController.tx.collectAsState()
     val vaultAddress = remember { runCatching { vaultController.walletAddress() }.getOrNull() }
     var mode by remember { mutableStateOf(initialMode) }
     DisposableEffect(conversation, controller) {
@@ -197,6 +198,20 @@ fun LiveDesktopApp(
                 },
                 onConfirm = { passphrase ->
                     scope.launch(Dispatchers.IO) { vaultController.confirmBackup(passphrase) }
+                },
+                tokens = vaultConfig.tokens,
+                tx = vaultTx,
+                onDeposit = { token, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.deposit(token, amount) }
+                },
+                onTransfer = { token, recipient, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.transfer(token, recipient, amount) }
+                },
+                onWithdraw = { token, amount ->
+                    scope.launch(Dispatchers.IO) { vaultController.withdraw(token, amount) }
+                },
+                onRecharge = { path, passphrase ->
+                    scope.launch(Dispatchers.IO) { vaultController.recharge(path, passphrase) }
                 },
                 modifier = Modifier.fillMaxSize(),
             )

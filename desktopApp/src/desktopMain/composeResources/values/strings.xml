@@ -136,7 +136,7 @@
     <string name="vault_proofs">NEXT PROOF POSITION</string>
     <string name="vault_balances">RECEIPT BALANCES</string>
     <string name="vault_no_balances">No receipt token configured.</string>
-    <string name="vault_read_only">Read-only. Create, deposit, transfer and withdraw arrive in the next slice.</string>
+    <string name="vault_read_only">The seed stays in memory for this session. Lock the vault to drop it.</string>
     <string name="vault_lock">Lock vault</string>
     <string name="vault_create">Create a new Safe</string>
     <string name="vault_create_title">Create a Quantbit Safe</string>
@@ -152,4 +152,21 @@
     <string name="vault_cancel">Cancel</string>
     <string name="vault_passphrase_short">Use at least 12 characters.</string>
     <string name="vault_passphrase_mismatch">The passphrases do not match.</string>
+    <string name="vault_actions">ACTIONS</string>
+    <string name="vault_deposit">Deposit</string>
+    <string name="vault_transfer">Transfer</string>
+    <string name="vault_withdraw">Withdraw</string>
+    <string name="vault_amount">AMOUNT</string>
+    <string name="vault_recipient">RECIPIENT</string>
+    <string name="vault_no_tokens">No receipt token configured.</string>
+    <string name="vault_invalid_amount">Enter a valid amount.</string>
+    <string name="vault_invalid_recipient">Enter a valid address.</string>
+    <string name="vault_tx">TX / %1$s</string>
+    <string name="vault_waiting">REVEAL IN %1$d S</string>
+    <string name="vault_submit">Sign &amp; send</string>
+    <string name="vault_testnet">TESTNET ONLY. Each action consumes one single-use proof.</string>
+    <string name="vault_recharge_needed">The proof chain is exhausted. Recharge it with a fresh seed before another action.</string>
+    <string name="vault_recharge_title">RECHARGE PROOF CHAIN</string>
+    <string name="vault_recharge_hint">A fresh 32-byte seed is generated and written to this file. Confirm it in the next step.</string>
+    <string name="vault_recharge_button">Recharge</string>
 </resources>
