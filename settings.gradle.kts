@@ -16,3 +16,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "quantbit-desktop"
 include(":desktopApp")
+include(":valueCore")
