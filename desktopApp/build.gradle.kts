@@ -85,6 +85,15 @@ tasks.register<JavaExec>("runPrivateRelayDemo") {
     dependsOn("desktopTestClasses")
 }
 
+tasks.register<JavaExec>("runShieldWrapDemo") {
+    group = "application"
+    description = "Client A signs a Safe deposit offline and client B gateways it to a local anvil node"
+    val testCompilation = kotlin.targets["desktop"].compilations["test"]
+    classpath = files(testCompilation.output.allOutputs, testCompilation.runtimeDependencyFiles)
+    mainClass = "com.quantbit.desktop.fixture.ShieldWrapDemoMainKt"
+    dependsOn("desktopTestClasses")
+}
+
 tasks.register<JavaExec>("runLocalRelayDemo") {
     group = "application"
     description = "Run the native window with a synthetic loopback relay fixture"
